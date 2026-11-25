@@ -11,13 +11,14 @@ const router = express.Router();
 // schema defaults as an unsaved document instead of inserting one (which could
 // also create duplicates when two first visitors arrive together).
 async function getDefaultSettings() {
-  const existing = await SiteSettings.findOne().sort({ createdAt: -1 });
+  const existing = await SiteSettings.findOne().sort({ createdAt: -1 }).lean();
   return existing || new SiteSettings({});
 }
 
 router.get("/", async (req, res, next) => {
   try {
     const settings = await getDefaultSettings();
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.json({ success: true, data: settings });
   } catch (err) {
     next(err);

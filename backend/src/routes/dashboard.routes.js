@@ -49,7 +49,8 @@ router.get("/stats", requireAuth, requirePermission(PERMISSIONS.DASHBOARD_VIEW),
     const recentMessages = await ContactMessage.find({ archived: { $ne: true } })
       .sort({ createdAt: -1 })
       .limit(5)
-      .select("name subject read createdAt");
+      .select("name subject read createdAt")
+      .lean();
 
     const upcomingEventsList = await Event.find({
       date: { $gte: new Date() },
@@ -58,12 +59,13 @@ router.get("/stats", requireAuth, requirePermission(PERMISSIONS.DASHBOARD_VIEW),
     })
       .sort({ date: 1 })
       .limit(5)
-      .select("title date location");
+      .select("title date location")
+      .lean();
 
     // Admin-only telemetry. Editors may view the dashboard but must not read
     // user counts or the full activity log (activity logs are admin-only).
     const isAdmin = roleHasPermission(req.user.role, PERMISSIONS.USERS_MANAGE);
-    const recentActivity = isAdmin ? await ActivityLog.find().sort({ createdAt: -1 }).limit(10) : null;
+    const recentActivity = isAdmin ? await ActivityLog.find().sort({ createdAt: -1 }).limit(10).lean() : null;
 
     res.json({
       success: true,

@@ -27,6 +27,26 @@ export default defineConfig(() => {
 
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('@clerk')) {
+                return 'vendor-clerk'
+              }
+              if (id.includes('lucide-react')) {
+                return 'vendor-lucide'
+              }
+              if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom')) {
+                return 'vendor-react'
+              }
+            }
+          },
+        },
+      },
+      chunkSizeWarningLimit: 600,
+    },
     server: {
       port: 5173,
     },

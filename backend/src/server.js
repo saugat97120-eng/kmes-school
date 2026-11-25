@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import compression from "compression";
 import rateLimit from "express-rate-limit";
 
 import { connectDB, registerGracefulShutdown } from "./config/database.js";
@@ -88,6 +89,7 @@ app.use(
     crossOriginResourcePolicy: { policy: "cross-origin" },
   })
 );
+app.use(compression());
 // CORS: explicit allow-list of frontend origins (no wildcard). Each environment
 // (dev/staging/prod) supplies only the origins it is allowed to serve. When the
 // list has exactly one origin it is equivalent to the previous single-origin

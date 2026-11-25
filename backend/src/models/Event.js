@@ -33,5 +33,6 @@ const eventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 eventSchema.index({ status: 1, deletedAt: 1, createdAt: -1 });
+eventSchema.index({ date: 1, deletedAt: 1, published: 1 });
 
 export default mongoose.model("Event", eventSchema);

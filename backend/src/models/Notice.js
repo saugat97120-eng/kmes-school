@@ -44,5 +44,6 @@ const noticeSchema = new mongoose.Schema(
 // on workflow status + soft-delete state and sort by descending createdAt
 // (publishedQuery(), getAllAdmin, getTrash, inbox counting/listing).
 noticeSchema.index({ status: 1, deletedAt: 1, createdAt: -1 });
+noticeSchema.index({ category: 1, status: 1, deletedAt: 1, createdAt: -1 });
 
 export default mongoose.model("Notice", noticeSchema);

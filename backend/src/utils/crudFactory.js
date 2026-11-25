@@ -183,7 +183,8 @@ export function crudFactory(Model, resourceName, options = {}) {
         const filter = publishedQuery();
         if (typeof req.query.category === "string" && req.query.category) filter.category = req.query.category;
         const cap = Math.min(500, Math.max(1, parseInt(req.query.limit, 10) || 500));
-        const items = await Model.find(filter).sort({ createdAt: -1 }).limit(cap);
+        const items = await Model.find(filter).sort({ createdAt: -1 }).limit(cap).lean();
+        res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
         res.json({ success: true, count: items.length, data: items });
       } catch (err) {
         next(err);
@@ -218,7 +219,8 @@ export function crudFactory(Model, resourceName, options = {}) {
           Model.find(filter)
             .sort({ createdAt: -1 })
             .skip((pageNum - 1) * limitNum)
-            .limit(limitNum),
+            .limit(limitNum)
+            .lean(),
           Model.countDocuments(filter),
         ]);
 
@@ -238,7 +240,7 @@ export function crudFactory(Model, resourceName, options = {}) {
     // Admin: trashed items only
     getTrash: async (req, res, next) => {
       try {
-        const items = await Model.find({ deletedAt: { $ne: null } }).sort({ deletedAt: -1 });
+        const items = await Model.find({ deletedAt: { $ne: null } }).sort({ deletedAt: -1 }).lean();
         res.json({ success: true, count: items.length, data: items.map(normalizeStatus) });
       } catch (err) {
         next(err);
@@ -250,10 +252,11 @@ export function crudFactory(Model, resourceName, options = {}) {
         const item = await Model.findOne({
           _id: req.params.id,
           ...publishedQuery(),
-        });
+        }).lean();
         if (!item) {
           return res.status(404).json({ success: false, message: "Not found" });
         }
+        res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
         res.json({ success: true, data: item });
       } catch (err) {
         next(err);

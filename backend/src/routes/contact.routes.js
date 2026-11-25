@@ -131,7 +131,7 @@ router.get("/", requireAuth, requirePermission(PERMISSIONS.MESSAGES_VIEW), async
     if (status === "archived") filter.archived = true;
     if (!status || status === "active") filter.archived = { $ne: true };
 
-    const messages = await ContactMessage.find(filter).sort({ createdAt: -1 }).limit(500);
+    const messages = await ContactMessage.find(filter).sort({ createdAt: -1 }).limit(500).lean();
     res.json({ success: true, count: messages.length, data: messages });
   } catch (err) {
     next(err);

@@ -46,7 +46,7 @@ function ActivityLogs() {
   const [resourceFilter, setResourceFilter] = useState("all");
 
   useEffect(() => {
-    setLoading(true);
+    let ignore = false;
     const params = { page, limit: 30 };
     if (resourceFilter !== "all") {
       params.resource = resourceFilter;
@@ -54,11 +54,20 @@ function ActivityLogs() {
     api
       .getActivityLogs(params)
       .then((data) => {
-        setLogs(data.data || []);
-        setPages(data.pages || 1);
+        if (!ignore) {
+          setLogs(data.data || []);
+          setPages(data.pages || 1);
+        }
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (!ignore) setError(err.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
   }, [page, resourceFilter]);
 
   return (

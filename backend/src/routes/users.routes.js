@@ -42,7 +42,7 @@ function publicUser(user) {
 // GET /api/users
 router.get("/", async (req, res, next) => {
   try {
-    const users = await User.find().sort({ createdAt: -1 });
+    const users = await User.find().sort({ createdAt: -1 }).lean();
     res.json({ success: true, count: users.length, data: users.map(publicUser) });
   } catch (err) {
     next(err);

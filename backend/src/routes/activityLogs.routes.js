@@ -20,7 +20,8 @@ router.get("/", requireAuth, requirePermission(PERMISSIONS.ACTIVITY_LOGS_VIEW), 
       ActivityLog.find(filter)
         .sort({ createdAt: -1 })
         .skip((pageNum - 1) * limitNum)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       ActivityLog.countDocuments(filter),
     ]);
 

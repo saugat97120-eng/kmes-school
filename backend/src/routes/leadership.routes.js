@@ -9,7 +9,7 @@ const router = express.Router();
 
 // Read-only variant for the public endpoint: never inserts on GET.
 async function getSettingsForRead() {
-  const existing = await SiteSettings.findOne().sort({ createdAt: -1 });
+  const existing = await SiteSettings.findOne().sort({ createdAt: -1 }).lean();
   return existing || new SiteSettings({});
 }
 
@@ -43,6 +43,7 @@ function formatLeadershipResponse(settings) {
 router.get("/", async (req, res, next) => {
   try {
     const settings = await getSettingsForRead();
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.json({
       success: true,
       data: formatLeadershipResponse(settings),

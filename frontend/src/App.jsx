@@ -9,20 +9,23 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import Loading from "./components/common/Loading";
 
+// Eagerly load Home for immediate first-paint
 import Home from "./pages/Home";
-import About from "./pages/About";
-import Academics from "./pages/Academics";
-import Facilities from "./pages/Facilities";
-import Activities from "./pages/Activities";
-import Notices from "./pages/Notices";
-import NoticeDetails from "./pages/NoticeDetails";
-import Events from "./pages/Events";
-import EventDetails from "./pages/EventDetails";
-import Gallery from "./pages/Gallery";
-import Achievements from "./pages/Achievements";
-import Admissions from "./pages/Admissions";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
+
+// Route-level code-splitting for secondary public pages
+const About = lazy(() => import("./pages/About"));
+const Academics = lazy(() => import("./pages/Academics"));
+const Facilities = lazy(() => import("./pages/Facilities"));
+const Activities = lazy(() => import("./pages/Activities"));
+const Notices = lazy(() => import("./pages/Notices"));
+const NoticeDetails = lazy(() => import("./pages/NoticeDetails"));
+const Events = lazy(() => import("./pages/Events"));
+const EventDetails = lazy(() => import("./pages/EventDetails"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Achievements = lazy(() => import("./pages/Achievements"));
+const Admissions = lazy(() => import("./pages/Admissions"));
+const Contact = lazy(() => import("./pages/Contact"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const AdminLogin = lazy(() => import("./admin/AdminLogin"));
 const ResetPassword = lazy(() => import("./admin/ResetPassword"));

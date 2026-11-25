@@ -19,12 +19,13 @@ router.get("/admin/all", requireAuth, requirePermission(PERMISSIONS.PAGES_VIEW),
 router.get("/", async (req, res, next) => {
   try {
     const slug = req.query.slug;
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     if (slug) {
       const page = await PageContent.findOne({ slug, published: true }).lean();
       return res.json({ success: true, data: page || null });
     }
 
-    const pages = await PageContent.find({ published: true }).sort({ updatedAt: -1 });
+    const pages = await PageContent.find({ published: true }).sort({ updatedAt: -1 }).lean();
     res.json({ success: true, count: pages.length, data: pages });
   } catch (err) {
     next(err);

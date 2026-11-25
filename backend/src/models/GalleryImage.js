@@ -17,5 +17,6 @@ const galleryImageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 galleryImageSchema.index({ status: 1, deletedAt: 1, createdAt: -1 });
+galleryImageSchema.index({ category: 1, status: 1, deletedAt: 1, createdAt: -1 });
 
 export default mongoose.model("GalleryImage", galleryImageSchema);
