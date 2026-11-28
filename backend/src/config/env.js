@@ -130,6 +130,15 @@ export const env = {
   r2SecretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
   r2BucketName: process.env.R2_BUCKET_NAME || "kmes-school-media",
   r2PublicUrl: process.env.R2_PUBLIC_URL || "https://media.kmes.edu.np",
+
+  // WhatsApp Business Integration
+  whatsappPhoneNumber: process.env.WHATSAPP_PHONE_NUMBER || "9779817361024",
+  whatsappBusinessName: process.env.WHATSAPP_BUSINESS_NAME || "Kaseni Model Secondary English School",
+  whatsappDefaultMessage: process.env.WHATSAPP_DEFAULT_MESSAGE || "Namaste! I would like to make an inquiry through the KMES official website.",
+  whatsappCloudApiToken: process.env.WHATSAPP_CLOUD_API_TOKEN || "",
+  whatsappPhoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID || "",
+  whatsappBusinessAccountId: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || "",
+  whatsappCloudApiVersion: process.env.WHATSAPP_CLOUD_API_VERSION || "v20.0",
 };
 
 // Validate critical production configuration. Returns an array of generic

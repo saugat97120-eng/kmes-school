@@ -158,6 +158,16 @@ export const api = {
     request(`/api/contact/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   deleteMessage: (id) => request(`/api/contact/${id}`, { method: "DELETE" }),
 
+  // Inquiries & WhatsApp Management
+  getInquiries: (params) => request(`/api/inquiries${qs(params)}`),
+  getInquiryStats: () => request("/api/inquiries/stats"),
+  getInquiryById: (id) => request(`/api/inquiries/${id}`),
+  updateInquiry: (id, payload) =>
+    request(`/api/inquiries/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
+  deleteInquiry: (id) => request(`/api/inquiries/${id}`, { method: "DELETE" }),
+  recordInquiryHandoff: (id) =>
+    request(`/api/inquiries/${id}/handoff`, { method: "POST", body: JSON.stringify({}) }),
+
   getDashboardStats: () => request("/api/dashboard/stats"),
 
   getUsers: () => request("/api/users"),

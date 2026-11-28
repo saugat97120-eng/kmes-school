@@ -2,10 +2,12 @@ import { useState } from "react";
 import PageHeader from "../components/common/PageHeader";
 import Container from "../components/common/Container";
 import Button from "../components/common/Button";
-import { MapPin, Phone, Mail, Share2, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, Share2, Clock, MessageCircle, Send } from "lucide-react";
 import { useSiteSettings } from "../context/useSiteSettings";
 import { API_BASE } from "../config";
 import { isPlaceholder } from "../utils/format";
+import WhatsAppInquiryModal from "../components/common/WhatsAppInquiryModal";
+import { buildWhatsAppUrl, cleanPhoneNumber, DEFAULT_WHATSAPP_NUMBER } from "../utils/whatsapp";
 
 const FIELD_LIMITS = { name: 100, email: 254, phone: 30, subject: 200, message: 5000 };
 
@@ -13,6 +15,7 @@ function Contact() {
   const { settings } = useSiteSettings();
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
 
   const handleChange = (e) =>
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -83,6 +86,42 @@ function Contact() {
                   </a>
                 )}
               </div>
+
+              {/* Official WhatsApp Quick Desk */}
+              <div className="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50/40 to-emerald-50 p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                    <MessageCircle size={22} />
+                  </div>
+                  <div>
+                    <h4 className="font-serif text-base font-bold text-gray-900">Official WhatsApp Desk</h4>
+                    <p className="text-xs text-gray-600">Fast admissions counseling & direct assistance</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setWhatsappModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 shadow-sm transition"
+                  >
+                    <Send size={13} />
+                    <span>Submit WhatsApp Inquiry</span>
+                  </button>
+                  <a
+                    href={buildWhatsAppUrl(
+                      cleanPhoneNumber(settings.phone || DEFAULT_WHATSAPP_NUMBER),
+                      "Namaste KMES Administration! I would like to get in touch regarding school information."
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-medium px-3.5 py-2.5 shadow-sm transition"
+                  >
+                    <MessageCircle size={13} />
+                    <span>Direct Chat</span>
+                  </a>
+                </div>
+              </div>
+
               <div className="mt-8 aspect-video overflow-hidden rounded-2xl bg-gray-100">
                 <iframe
                   title="School location"
@@ -166,6 +205,13 @@ function Contact() {
           </div>
         </Container>
       </section>
+
+      {/* WhatsApp Inquiry Modal */}
+      <WhatsAppInquiryModal
+        isOpen={whatsappModalOpen}
+        onClose={() => setWhatsappModalOpen(false)}
+        defaultType="General Inquiry"
+      />
     </div>
   );
 }

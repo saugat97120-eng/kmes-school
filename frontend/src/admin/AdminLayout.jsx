@@ -23,6 +23,7 @@ import {
   X,
   Inbox,
   Share2,
+  MessageCircle,
 } from "lucide-react";
 import { clearSession, getUser, hasPermission, refreshSession } from "./api";
 import { PERMISSIONS } from "./permissions";
@@ -63,7 +64,10 @@ const groups = [
   },
   {
     label: "Communications",
-    links: [{ to: "/admin/messages", label: "Contact Messages", icon: Mail, permission: PERMISSIONS.MESSAGES_VIEW }],
+    links: [
+      { to: "/admin/inquiries", label: "WhatsApp Inquiries", icon: MessageCircle, permission: PERMISSIONS.MESSAGES_VIEW },
+      { to: "/admin/messages", label: "Contact Messages", icon: Mail, permission: PERMISSIONS.MESSAGES_VIEW },
+    ],
   },
   {
     label: "Integrations",

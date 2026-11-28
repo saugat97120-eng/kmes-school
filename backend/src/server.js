@@ -32,6 +32,7 @@ import usersRoutes from "./routes/users.routes.js";
 import activityLogsRoutes from "./routes/activityLogs.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import inboxRoutes from "./routes/inbox.routes.js";
+import inquiryRoutes from "./routes/inquiry.routes.js";
 import facebookRoutes from "./integrations/facebook/facebook.routes.js";
 import aiRoutes from "./integrations/ai/ai.routes.js";
 
@@ -185,6 +186,7 @@ app.use("/api/users", usersRoutes);
 app.use("/api/activity-logs", activityLogsRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/inbox", inboxRoutes);
+app.use("/api/inquiries", inquiryRoutes);
 app.use("/api/integrations/facebook", facebookRoutes);
 app.use("/api/ai", aiRoutes);
 

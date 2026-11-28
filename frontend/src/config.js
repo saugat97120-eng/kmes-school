@@ -9,3 +9,5 @@ if (!fromEnv && import.meta.env.PROD) {
 }
 
 export const API_BASE = fromEnv || (import.meta.env.DEV ? "http://localhost:5000" : "");
+export const WHATSAPP_PHONE = (import.meta.env.VITE_WHATSAPP_PHONE_NUMBER || "9779817361024").trim();
+

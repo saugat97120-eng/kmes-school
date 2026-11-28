@@ -11,7 +11,10 @@ import {
   Send,
   Printer,
   Sparkles,
+  MessageCircle,
 } from "lucide-react";
+import WhatsAppInquiryModal from "../components/common/WhatsAppInquiryModal";
+import { buildWhatsAppUrl, cleanPhoneNumber, DEFAULT_WHATSAPP_NUMBER } from "../utils/whatsapp";
 
 const defaultPage = {
   slug: "admissions",
@@ -58,6 +61,7 @@ function Admissions() {
   const [submitting, setSubmitting] = useState(false);
   const [submittedSlip, setSubmittedSlip] = useState(null);
   const [formError, setFormError] = useState("");
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -215,6 +219,31 @@ function Admissions() {
             </div>
           </div>
 
+          {/* WhatsApp Quick Admission Banner */}
+          <div className="mb-12 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 p-6 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md">
+                <MessageCircle size={26} />
+              </div>
+              <div>
+                <h4 className="font-serif text-lg font-bold text-gray-950">
+                  Direct WhatsApp Admission Desk
+                </h4>
+                <p className="text-xs text-gray-600">
+                  Have questions regarding seat reservations, fee structures, or documents? Chat directly with the KMES administration.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setWhatsappModalOpen(true)}
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-3 shadow transition shrink-0"
+            >
+              <Send size={16} />
+              <span>Start WhatsApp Inquiry</span>
+            </button>
+          </div>
+
           {/* Interactive Online Admission Inquiry & Printable Slip */}
           <div className="mb-20 grid gap-10 lg:grid-cols-12 items-start">
             <div className="lg:col-span-7 rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
@@ -288,8 +317,21 @@ Submit this form to send an admission inquiry and receive a KMES tracking vouche
                   <div className="mt-3 rounded-lg bg-white p-3 text-xs text-gray-600 border border-green-100">
                     <p className="font-semibold text-gray-900">Next Step:</p>
                     Please visit the school administration office with this tracking reference or call{" "}
-                    <strong>{settings.phone || "+977-9800000000"}</strong> to confirm counseling.
+                    <strong>{settings.phone || "+977-9817361024"}</strong> to confirm counseling.
                   </div>
+
+                  <a
+                    href={buildWhatsAppUrl(
+                      cleanPhoneNumber(settings.phone || DEFAULT_WHATSAPP_NUMBER),
+                      `Hello KMES Admissions,\nI have submitted an online admission inquiry for my child ${submittedSlip.studentName} for ${submittedSlip.grade}.\nTracking Voucher ID: ${submittedSlip.trackingId}\nPlease confirm receipt and counseling schedule.`
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-3 px-4 shadow-sm transition"
+                  >
+                    <Send size={15} />
+                    <span>Send Slip & Chat on WhatsApp</span>
+                  </a>
 
                   <button
                     type="button"
@@ -523,6 +565,14 @@ Submit this form to send an admission inquiry and receive a KMES tracking vouche
           </div>
         </Container>
       </section>
+
+      {/* WhatsApp Inquiry Modal */}
+      <WhatsAppInquiryModal
+        isOpen={whatsappModalOpen}
+        onClose={() => setWhatsappModalOpen(false)}
+        defaultType="New Admission"
+        defaultGrade={formData.grade}
+      />
     </div>
   );
 }

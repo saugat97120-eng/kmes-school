@@ -32,6 +32,7 @@ const ResetPassword = lazy(() => import("./admin/ResetPassword"));
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 const AdminMessages = lazy(() => import("./admin/AdminMessages"));
+const InquiryManager = lazy(() => import("./admin/InquiryManager"));
 const SiteSettingsManager = lazy(() => import("./admin/SiteSettingsManager"));
 const LeadershipManager = lazy(() => import("./admin/LeadershipManager"));
 const PageContentManager = lazy(() => import("./admin/PageContentManager"));
@@ -115,6 +116,14 @@ function App() {
               element={
                 <PermissionRoute permission={PERMISSIONS.MESSAGES_VIEW}>
                   <AdminMessages />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="inquiries"
+              element={
+                <PermissionRoute permission={PERMISSIONS.MESSAGES_VIEW}>
+                  <InquiryManager />
                 </PermissionRoute>
               }
             />
