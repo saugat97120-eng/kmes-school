@@ -55,7 +55,13 @@ export class ResendEmailAdapter {
 
   _getFromAddress() {
     const fromName = process.env.EMAIL_FROM_NAME || ResendEmailAdapter.DEFAULT_FROM_NAME;
-    const fromAddr = process.env.EMAIL_FROM || ResendEmailAdapter.DEFAULT_FROM_EMAIL;
+    let fromAddr = process.env.EMAIL_FROM || ResendEmailAdapter.DEFAULT_FROM_EMAIL;
+    // Resend requires sending from onboarding@resend.dev unless a custom domain is verified
+    // If someone configured a public webmail domain like @gmail.com as EMAIL_FROM,
+    // fallback to onboarding@resend.dev so Resend does not fail with 403 Forbidden.
+    if (fromAddr.includes("@gmail.com") || fromAddr.includes("@yahoo.com") || fromAddr.includes("@hotmail.com")) {
+      fromAddr = ResendEmailAdapter.DEFAULT_FROM_EMAIL;
+    }
     return `"${fromName}" <${fromAddr}>`;
   }
 

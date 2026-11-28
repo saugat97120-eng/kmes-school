@@ -38,10 +38,22 @@ export function setEmailProviderConfig({ provider }) {
 }
 
 export function getEmailAdapter() {
-  if (activeConfig.provider === "resend") return resendAdapter;
-  if (activeConfig.provider === "smtp") return smtpAdapter;
-  if (activeConfig.provider === "mock") return mockAdapter;
+  const effective = (activeConfig.provider || process.env.EMAIL_PROVIDER || "mock").trim().toLowerCase();
+  if (effective === "resend") return resendAdapter;
+  if (effective === "smtp") return smtpAdapter;
+  if (effective === "mock") return mockAdapter;
   return noopAdapter;
+}
+
+export function getEmailStatus() {
+  const provider = selectEmailProvider();
+  return {
+    provider,
+    isMock: provider === "mock" || provider === "none",
+    smtpConfigured: Boolean(process.env.SMTP_HOST && (process.env.SMTP_PASSWORD || process.env.SMTP_PASS)),
+    resendConfigured: Boolean(process.env.RESEND_API_KEY),
+    from: process.env.EMAIL_FROM || (provider === "resend" ? "onboarding@resend.dev" : "mock"),
+  };
 }
 
 // Exposed for tests to inspect mock deliveries.

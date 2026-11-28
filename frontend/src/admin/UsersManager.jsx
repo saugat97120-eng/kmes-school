@@ -27,6 +27,7 @@ function ChangePasswordModal({ targetUser, onClose, onSuccess }) {
   const isSelf = uid(targetUser) === uid(currentUser);
 
   const [otpSent, setOtpSent] = useState(false);
+  const [isSandbox, setIsSandbox] = useState(false);
   const [maskedEmail, setMaskedEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -68,10 +69,20 @@ function ChangePasswordModal({ targetUser, onClose, onSuccess }) {
       const res = await api.requestPasswordOtp(isSelf ? undefined : uid(targetUser));
       setOtpSent(true);
       setMaskedEmail(res.maskedEmail || currentUser?.email || "your registered email");
-      setSuccess(`Verification code sent to ${res.maskedEmail || "your email"}. Check your inbox.`);
+      if (res.devOtp) {
+        setOtp(res.devOtp);
+        setIsSandbox(Boolean(res.isMock));
+        setSuccess(
+          res.isMock
+            ? `Sandbox Mode: Email provider not configured in .env. Your code is ${res.devOtp} (auto-filled below).`
+            : `Verification code sent to ${res.maskedEmail || "your email"}.`
+        );
+      } else {
+        setSuccess(`Verification code sent to ${res.maskedEmail || "your email"}. Check your inbox.`);
+      }
       startCooldown(60);
     } catch (err) {
-      setError(err.message || "Failed to send verification code. Please try again.");
+      setError(err.message || "Failed to send verification code. Please check email settings.");
     } finally {
       setSendingOtp(false);
     }
@@ -173,6 +184,12 @@ function ChangePasswordModal({ targetUser, onClose, onSuccess }) {
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 border border-emerald-200">
             <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-600" />
             <span>{success}</span>
+          </div>
+        )}
+
+        {isSandbox && (
+          <div className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 border border-amber-200 leading-relaxed">
+            <span className="font-bold">Sandbox Mode Notice:</span> Your server currently has <code>EMAIL_PROVIDER=mock</code> or unset, so no real email was dispatched to Gmail. For convenience, the generated OTP (<strong>{otp}</strong>) has been auto-filled below. To receive real emails in Gmail, configure Gmail SMTP in <code>backend/.env</code>.
           </div>
         )}
 

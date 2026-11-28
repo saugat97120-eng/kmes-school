@@ -93,6 +93,7 @@ function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [isForgot, setIsForgot] = useState(false);
   const [forgotSuccess, setForgotSuccess] = useState("");
+  const [devResetUrl, setDevResetUrl] = useState("");
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -127,12 +128,16 @@ function AdminLogin() {
     e.preventDefault();
     setError("");
     setForgotSuccess("");
+    setDevResetUrl("");
     setLoading(true);
     try {
-      await api.forgotPassword(email);
+      const data = await api.forgotPassword(email);
       setForgotSuccess(
         "If that email address is registered, a password reset link has been sent to that address. Please check your inbox and spam folder."
       );
+      if (data?.devResetLink) {
+        setDevResetUrl(data.devResetLink);
+      }
     } catch (err) {
       setError(err.message || "Failed to send reset email");
     } finally {
@@ -183,9 +188,24 @@ function AdminLogin() {
                 <div className="rounded-md border border-green-200 bg-green-50 p-3 text-xs leading-relaxed text-green-800">
                   {forgotSuccess}
                 </div>
-                <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-800">
-                  <span className="font-semibold">Didn&apos;t receive it?</span> Check your spam folder. If real Gmail delivery is not yet enabled on your server, administrators can also view the generated link directly in the Render backend logs.
-                </div>
+                {devResetUrl ? (
+                  <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900 space-y-2">
+                    <div className="font-bold">Sandbox Mode Detected:</div>
+                    <p className="text-[11px] text-blue-800">
+                      Outbound email is in mock mode on this server. You can click below to reset your password immediately:
+                    </p>
+                    <a
+                      href={devResetUrl}
+                      className="inline-block rounded-md bg-navy px-3.5 py-1.5 text-xs font-bold text-white hover:bg-navy-2 transition"
+                    >
+                      Reset Password Now &rarr;
+                    </a>
+                  </div>
+                ) : (
+                  <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-800">
+                    <span className="font-semibold">Didn&apos;t receive it?</span> Check your spam folder. If real Gmail delivery is not yet configured, set <code>EMAIL_PROVIDER=smtp</code> in your backend environment.
+                  </div>
+                )}
               </div>
             )}
 

@@ -12,7 +12,12 @@ import {
   buildResetLink,
   GENERIC_RESET_RESPONSE,
 } from "../utils/resetToken.js";
-import { sendPasswordReset, sendSecurityNotification, sendOtpEmail } from "../integrations/email/emailService.js";
+import {
+  sendPasswordReset,
+  sendSecurityNotification,
+  sendOtpEmail,
+  getEmailStatus,
+} from "../integrations/email/emailService.js";
 import { generateOtp, hashOtp, verifyOtp, maskEmail } from "../utils/otp.js";
 import { env } from "../config/env.js";
 import {
@@ -129,6 +134,13 @@ router.post(
           // Do not log provider payloads or URLs: some providers include request
           // details in errors, and reset links contain a live bearer token.
           console.error("[email] Password reset delivery failed");
+        }
+
+        if (process.env.NODE_ENV !== "production") {
+          console.log(`\n=============================================================`);
+          console.log(`[KMES AUTH] Password Reset Link for ${email}:`);
+          console.log(buildResetLink(resetToken));
+          console.log(`=============================================================\n`);
         }
       }
 
@@ -556,15 +568,32 @@ router.post("/request-password-otp", requireAuth, async (req, res, next) => {
     user.otpAttempts = 0;
     await user.save({ validateBeforeSave: false });
 
+    let emailResult = null;
+    let deliveryError = null;
+
     try {
-      await sendOtpEmail({
+      emailResult = await sendOtpEmail({
         to: user.email,
         otp,
         purpose: "password_change",
         targetUserName: String(targetUser._id) === String(user._id) ? "your own account" : targetUser.name,
       });
     } catch (err) {
+      deliveryError = err;
       console.error("[email] OTP delivery failed:", err.message);
+    }
+
+    const isMock = Boolean(
+      emailResult?.mock ||
+      process.env.EMAIL_PROVIDER === "mock" ||
+      !process.env.EMAIL_PROVIDER
+    );
+
+    if (isMock || process.env.NODE_ENV !== "production") {
+      console.log(`\n=============================================================`);
+      console.log(`[KMES AUTH] OTP Verification Code for ${user.email}: ${otp}`);
+      console.log(`[KMES AUTH] Mode: ${isMock ? "Mock / Sandbox (No live mail provider set)" : "Live Provider"}`);
+      console.log(`=============================================================\n`);
     }
 
     await logActivity({
@@ -580,13 +609,25 @@ router.post("/request-password-otp", requireAuth, async (req, res, next) => {
       },
     });
 
+    if (deliveryError) {
+      return res.status(502).json({
+        success: false,
+        message: `Email delivery to ${user.email} failed: ${deliveryError.message}. Please check your email configuration in backend/.env.`,
+        devOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
+      });
+    }
+
     res.json({
       success: true,
-      message: `A 6-digit verification code has been sent to ${maskEmail(user.email)}. Valid for 10 minutes.`,
+      message: isMock
+        ? `Development / Sandbox mode: Verification code is ${otp} (live email provider not configured in .env).`
+        : `A 6-digit verification code has been sent to ${maskEmail(user.email)}. Valid for 10 minutes.`,
       maskedEmail: maskEmail(user.email),
       expiresAt: user.otpExpires,
       targetUserId: targetUser._id,
       targetName: targetUser.name,
+      isMock,
+      devOtp: (isMock || process.env.NODE_ENV !== "production") ? otp : undefined,
     });
   } catch (err) {
     next(err);
@@ -711,5 +752,42 @@ router.post(
     }
   }
 );
+
+// GET /api/auth/email-diagnostics
+// Returns email configuration status for administrators
+router.get("/email-diagnostics", requireAuth, async (req, res) => {
+  res.json({
+    success: true,
+    data: getEmailStatus(),
+  });
+});
+
+// POST /api/auth/test-email
+// Admin-only diagnostic endpoint to test outbound email delivery
+router.post("/test-email", requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ success: false, message: "Only administrators can send test emails." });
+    }
+    const to = req.body.to || req.user.email;
+    const result = await sendSecurityNotification({
+      to,
+      subject: "KMES School Email Delivery Test",
+      text: `This is a test email sent from Kaseni Model Secondary English School CMS at ${new Date().toISOString()}. Your email configuration is working!`,
+    });
+    res.json({
+      success: true,
+      message: result?.mock
+        ? `Server is using 'mock' provider. Real email was not delivered. Set EMAIL_PROVIDER=smtp or resend for live delivery.`
+        : `Test email successfully dispatched to ${to}!`,
+      result,
+    });
+  } catch (err) {
+    res.status(502).json({
+      success: false,
+      message: `Test email delivery failed: ${err.message}`,
+    });
+  }
+});
 
 export default router;

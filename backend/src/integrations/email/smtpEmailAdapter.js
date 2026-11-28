@@ -73,12 +73,20 @@ export class SmtpEmailAdapter {
     // SMTP_SECURE=true forces implicit TLS; otherwise 465 implies it by the
     // port-465 convention.
     const secure = process.env.SMTP_SECURE === "true" || port === 465;
-    return nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+    const host = process.env.SMTP_HOST || (process.env.SMTP_SERVICE === "gmail" ? "smtp.gmail.com" : "");
+
+    const config = {
+      host,
       port,
       secure,
       auth: user && pass ? { user, pass } : undefined,
-    });
+    };
+
+    if (process.env.SMTP_SERVICE) {
+      config.service = process.env.SMTP_SERVICE;
+    }
+
+    return nodemailer.createTransport(config);
   }
 
   async sendPasswordReset({ to, resetClientUrl }) {

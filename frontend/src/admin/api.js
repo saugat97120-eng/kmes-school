@@ -188,6 +188,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getEmailDiagnostics: () => request("/api/auth/email-diagnostics"),
+  testEmail: (to) =>
+    request("/api/auth/test-email", {
+      method: "POST",
+      body: JSON.stringify({ to }),
+    }),
 
   getActivityLogs: (params) => request(`/api/activity-logs${qs(params)}`),
 
