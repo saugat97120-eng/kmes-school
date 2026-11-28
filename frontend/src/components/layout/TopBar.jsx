@@ -1,4 +1,5 @@
-import { Phone, Mail, Share2, Calendar } from "lucide-react";
+import { Phone, Mail, Share2, Calendar, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useSiteSettings } from "../../context/useSiteSettings";
 import { isPlaceholder } from "../../utils/format";
 
@@ -43,6 +44,13 @@ export default function TopBar() {
           >
             <Share2 size={13} /> Follow on Facebook
           </a>
+          <span className="text-white/20">•</span>
+          <Link
+            to="/admin/login"
+            className="flex items-center gap-1.5 text-slate-300 hover:text-gold transition font-medium"
+          >
+            <ShieldCheck size={13} className="text-gold" /> Staff Portal
+          </Link>
         </div>
       </div>
     </div>

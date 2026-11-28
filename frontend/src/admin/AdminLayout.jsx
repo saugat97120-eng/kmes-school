@@ -28,6 +28,8 @@ import {
 import { clearSession, getUser, hasPermission, refreshSession } from "./api";
 import { PERMISSIONS } from "./permissions";
 
+const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
 const groups = [
   {
     label: null,
@@ -239,15 +241,17 @@ function AdminLayout() {
 
         <div className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-3 text-sm text-gray-500">
           <div className="flex items-center gap-3">
-            <Show when="signed-in">
-              <OrganizationSwitcher
-                hidePersonal={false}
-                afterCreateOrganizationUrl="/admin"
-                afterLeaveOrganizationUrl="/admin"
-                afterSelectOrganizationUrl="/admin"
-              />
-              <UserButton />
-            </Show>
+            {HAS_CLERK && (
+              <Show when="signed-in">
+                <OrganizationSwitcher
+                  hidePersonal={false}
+                  afterCreateOrganizationUrl="/admin"
+                  afterLeaveOrganizationUrl="/admin"
+                  afterSelectOrganizationUrl="/admin"
+                />
+                <UserButton />
+              </Show>
+            )}
             <span>
               Signed in as <span className="font-semibold text-navy">{user?.name || user?.email}</span>
             </span>

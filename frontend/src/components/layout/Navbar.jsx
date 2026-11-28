@@ -288,6 +288,14 @@ export default function Navbar() {
             >
               <PhoneCall size={14} className="text-gold" /> Call School: {phone}
             </a>
+
+            <Link
+              to="/admin/login"
+              onClick={() => setMobileOpen(false)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white py-2 text-center text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-navy"
+            >
+              Staff Portal Access
+            </Link>
           </div>
         </div>
       )}

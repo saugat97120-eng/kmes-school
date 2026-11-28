@@ -8,6 +8,7 @@ import TopBar from "./components/layout/TopBar";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import Loading from "./components/common/Loading";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 
 // Eagerly load Home for immediate first-paint
 import Home from "./pages/Home";
@@ -72,8 +73,9 @@ function App() {
       <BrowserRouter>
         <IStudentProvider>
           <ScrollToTop />
-          <Suspense fallback={<Loading />}>
-            <Routes>
+          <ErrorBoundary>
+            <Suspense fallback={<Loading />}>
+              <Routes>
           {/* Admin routes: separate layout, no public navbar/footer */}
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/reset-password" element={<ResetPassword />} />
@@ -218,7 +220,8 @@ function App() {
             </PublicLayout>
           } />
         </Routes>
-          </Suspense>
+            </Suspense>
+          </ErrorBoundary>
         </IStudentProvider>
       </BrowserRouter>
     </SiteSettingsProvider>
