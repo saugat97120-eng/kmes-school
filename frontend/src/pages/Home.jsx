@@ -1,16 +1,10 @@
 import HeroSection from "../components/home/HeroSection";
 import ClassDeckHub from "../components/home/ClassDeckHub";
-import QuickFacts from "../components/home/QuickFacts";
+import CampusPulse from "../components/home/CampusPulse";
 import AboutSection from "../components/home/AboutSection";
-import LeadershipSection from "../components/home/LeadershipSection";
 import AcademicSection from "../components/home/AcademicSection";
-import MissionVisionSection from "../components/home/MissionVisionSection";
-import ValuesSection from "../components/home/ValuesSection";
+import LeadershipSection from "../components/home/LeadershipSection";
 import FacilitiesSection from "../components/home/FacilitiesSection";
-import ActivitiesSection from "../components/home/ActivitiesSection";
-import NoticeBoard from "../components/home/NoticeBoard";
-import EventsSection from "../components/home/EventsSection";
-import GallerySection from "../components/home/GallerySection";
 import AchievementsSection from "../components/home/AchievementsSection";
 import AdmissionSection from "../components/home/AdmissionSection";
 import ContactSection from "../components/home/ContactSection";
@@ -20,22 +14,35 @@ export default function Home() {
   const { openPortal } = useIStudent();
 
   return (
-    <main className="min-h-screen bg-slate-50/30">
+    <main className="min-h-screen bg-white">
+      {/* 1. Hero Composition & Trust Metrics */}
       <HeroSection />
+
+      {/* 2. Interactive ClassDeck & iStudent Launcher */}
       <ClassDeckHub onOpenPortal={openPortal} />
-      <QuickFacts />
-      <NoticeBoard />
-      <AcademicSection />
+
+      {/* 3. Live Campus Pulse: Official Notices & Upcoming Events */}
+      <CampusPulse />
+
+      {/* 4. Institutional Profile & Government Recognition */}
       <AboutSection />
+
+      {/* 5. Academic Structure & National CDC Curriculum */}
+      <AcademicSection />
+
+      {/* 6. Leadership Direction & Principal's Desk */}
       <LeadershipSection />
-      <EventsSection />
-      <MissionVisionSection />
-      <ValuesSection />
+
+      {/* 7. Modern Facilities: Labs, Library & Campus */}
       <FacilitiesSection />
-      <ActivitiesSection />
-      <GallerySection />
+
+      {/* 8. Student Hall of Fame & SEE Board Honors */}
       <AchievementsSection />
+
+      {/* 9. Admissions 2083 & Direct WhatsApp Connect */}
       <AdmissionSection />
+
+      {/* 10. Administration Help Desk & Location Map */}
       <ContactSection />
     </main>
   );

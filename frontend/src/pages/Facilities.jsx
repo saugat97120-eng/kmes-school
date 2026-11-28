@@ -3,60 +3,74 @@ import PageHeader from "../components/common/PageHeader";
 import Container from "../components/common/Container";
 import FacilityCard from "../components/cards/FacilityCard";
 import CardSkeleton from "../components/common/CardSkeleton";
+import EmptyState from "../components/common/EmptyState";
 import { fetchFacilities, handleFetchError } from "../utils/apiHelpers";
+import { Microscope } from "lucide-react";
 
-function Facilities() {
+export default function Facilities() {
   const [facilities, setFacilities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let ignore = false;
     async function loadFacilities() {
       try {
         setLoading(true);
         setError(null);
         const data = await fetchFacilities();
-        setFacilities(Array.isArray(data) ? data : []);
+        if (!ignore) {
+          setFacilities(Array.isArray(data) ? data : []);
+        }
       } catch (err) {
-        setError(err.message);
-        setFacilities(handleFetchError(err));
+        if (!ignore) {
+          setError(err.message);
+          setFacilities(handleFetchError(err));
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     }
     loadFacilities();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   return (
-    <div>
-      <PageHeader eyebrow="Facilities" title="School Facilities & Infrastructure" />
-      <section className="py-20">
+    <div className="bg-white">
+      <PageHeader
+        eyebrow="Campus Infrastructure"
+        title="School Facilities & Learning Spaces"
+        nepaliTitle="भौतिक पूर्वाधार तथा सुविधाहरू"
+        description="Designed to support interactive scientific experimentation, multimedia computer literacy, quiet reading, and healthy outdoor recreation."
+      />
+
+      <section className="py-16 sm:py-20">
         <Container>
           {error && (
-            <div className="mb-6 rounded-lg bg-red-50 p-4 text-red-700">
+            <div className="mb-6 rounded-xl bg-red-50 p-4 text-xs font-medium text-red-700 border border-red-200">
               Failed to load facilities: {error}
             </div>
           )}
 
           {loading ? (
             <CardSkeleton count={6} />
+          ) : facilities.length === 0 ? (
+            <EmptyState
+              icon={Microscope}
+              title="No facilities listed yet"
+              description="Details of school laboratories and sports facilities will appear here once published."
+            />
           ) : (
-            <>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {facilities.map((f) => (
-                  <FacilityCard key={f._id || f.id} facility={f} />
-                ))}
-              </div>
-              <p className="mt-10 text-sm text-gray-500">
-                Facility details are updated as they are confirmed by the school
-                administration.
-              </p>
-            </>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {facilities.map((f) => (
+                <FacilityCard key={f._id || f.id} facility={f} />
+              ))}
+            </div>
           )}
         </Container>
       </section>
     </div>
   );
 }
-
-export default Facilities;

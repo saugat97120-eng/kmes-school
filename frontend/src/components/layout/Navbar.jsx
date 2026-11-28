@@ -9,6 +9,7 @@ import {
   PhoneCall,
   FileCheck2,
   ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 import { useSiteSettings } from "../../context/useSiteSettings";
 import { useIStudent } from "../../context/useIStudent";
@@ -56,40 +57,40 @@ export default function Navbar() {
   const rawPhone = phone.split(/[,/]/)[0].trim().replace(/[^0-9+]/g, "");
 
   const linkClass = ({ isActive }) =>
-    `relative text-xs font-bold uppercase tracking-wider transition-all duration-200 py-1.5 px-2.5 rounded-lg ${
+    `relative text-xs font-bold uppercase tracking-wider transition-all duration-200 py-2 px-3 rounded-xl ${
       isActive
-        ? "text-navy bg-slate-100 font-extrabold"
-        : "text-slate-700 hover:text-navy hover:bg-slate-50"
+        ? "text-navy bg-gold/15 font-extrabold shadow-2xs border border-gold/30"
+        : "text-slate-700 hover:text-navy hover:bg-slate-100/80"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-all">
+    <header className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur-md transition-all shadow-2xs">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        {/* Logo & School Name */}
+        {/* Logo & School Crest */}
         <Link to="/" className="flex items-center gap-3 group">
           {settings.logoUrl ? (
             <img
               src={settings.logoUrl}
               alt={settings.shortName || settings.schoolName}
-              className="h-10 w-10 rounded-xl object-cover ring-2 ring-gold/40 shadow-xs transition group-hover:scale-105"
+              className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl object-cover ring-2 ring-gold/40 shadow-xs transition group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy font-serif text-lg font-bold text-gold ring-2 ring-gold/40 shadow-xs transition group-hover:scale-105">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-navy font-display text-xl font-bold text-gold ring-2 ring-gold/40 shadow-xs transition group-hover:scale-105">
               {(settings.shortName || "K").slice(0, 1)}
             </div>
           )}
           <div className="flex flex-col">
-            <span className="text-base font-extrabold tracking-tight text-navy leading-tight">
+            <span className="text-base sm:text-lg font-extrabold tracking-tight text-navy leading-tight">
               {settings.shortName || "KMES"}
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Model Sec. School
             </span>
           </div>
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden items-center gap-1.5 lg:flex">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main Navigation">
           {navLinks.map((link) =>
             link.children ? (
               <div key={link.to} className="group relative">
@@ -103,6 +104,7 @@ export default function Navbar() {
                     className="transition-transform duration-200 group-hover:rotate-180 text-slate-400"
                   />
                 </NavLink>
+
                 {/* Dropdown Menu */}
                 <div className="invisible absolute left-0 top-full z-50 w-64 translate-y-2 rounded-2xl border border-slate-200/90 bg-white p-2 opacity-0 shadow-xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   {link.children.map((child) => (
@@ -131,13 +133,13 @@ export default function Navbar() {
           )}
         </nav>
 
-        {/* Right Action Buttons: Desktop only */}
+        {/* Right Action Buttons: Desktop */}
         <div className="hidden items-center gap-2.5 lg:flex">
           {/* iStudent Portal Trigger Pill */}
           <button
             type="button"
             onClick={openPortal}
-            className="group relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-navy via-navy-2 to-navy px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:shadow-md hover:scale-[1.02] border border-navy/40"
+            className="group relative inline-flex items-center gap-2 rounded-xl bg-navy px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-navy-light hover:shadow-md cursor-pointer border border-navy/40"
           >
             <GraduationCap size={16} className="text-gold transition-transform group-hover:rotate-12" />
             <span>iStudent</span>
@@ -147,29 +149,29 @@ export default function Navbar() {
             </span>
           </button>
 
-          {/* Admissions / Contact Button */}
+          {/* Admissions Button */}
           <Link
             to="/admissions"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gold/15 px-3.5 py-2 text-xs font-bold text-navy hover:bg-gold hover:text-navy transition shadow-xs border border-gold/40"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-xs font-bold text-navy hover:bg-gold-light transition shadow-xs"
           >
-            <Sparkles size={13} className="text-amber-600" />
+            <Sparkles size={13} className="text-navy" />
             <span>Admissions</span>
           </Link>
         </div>
 
-        {/* Mobile / Tablet: Hamburger and single quick action */}
+        {/* Mobile / Tablet: Hamburger and Quick Trigger */}
         <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={openPortal}
-            className="inline-flex items-center gap-1 rounded-xl bg-navy px-2.5 py-1.5 text-xs font-bold text-white shadow-xs"
+            className="inline-flex items-center gap-1 rounded-xl bg-navy px-2.5 py-1.5 text-xs font-bold text-white shadow-xs cursor-pointer"
           >
             <GraduationCap size={14} className="text-gold" />
             <span>iStudent</span>
           </button>
 
           <button
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-navy hover:bg-slate-50 transition"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-navy hover:bg-slate-50 transition cursor-pointer"
             onClick={() => setMobileOpen(true)}
             aria-label="Open mobile navigation"
           >
@@ -184,7 +186,7 @@ export default function Navbar() {
           {/* Top drawer header */}
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy text-gold font-serif font-bold text-base">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy text-gold font-display font-bold text-base">
                 {(settings.shortName || "K").slice(0, 1)}
               </div>
               <div>
@@ -197,7 +199,7 @@ export default function Navbar() {
             <button
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
             >
               <X size={20} />
             </button>
@@ -210,7 +212,7 @@ export default function Navbar() {
                 setMobileOpen(false);
                 openPortal();
               }}
-              className="w-full flex items-center justify-between rounded-2xl bg-gradient-to-r from-navy to-navy-2 p-3 text-white shadow-sm"
+              className="w-full flex items-center justify-between rounded-2xl bg-gradient-to-r from-navy to-navy-2 p-3 text-white shadow-xs cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/20 text-gold border border-gold/30">
@@ -242,7 +244,7 @@ export default function Navbar() {
                       onClick={() =>
                         setMobileSubOpen(mobileSubOpen === link.to ? null : link.to)
                       }
-                      className="p-1 text-slate-400"
+                      className="p-1 text-slate-400 cursor-pointer"
                     >
                       <ChevronDown
                         size={18}
@@ -292,9 +294,9 @@ export default function Navbar() {
             <Link
               to="/admin/login"
               onClick={() => setMobileOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white py-2 text-center text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-navy"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white py-2 text-center text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-navy"
             >
-              Staff Portal Access
+              <ShieldCheck size={14} className="text-gold" /> Staff Portal Access
             </Link>
           </div>
         </div>
