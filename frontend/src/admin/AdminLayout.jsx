@@ -25,6 +25,7 @@ import {
   Share2,
   MessageCircle,
   ShieldCheck,
+  KeyRound,
 } from "lucide-react";
 import { clearSession, getUser, hasPermission, refreshSession } from "./api";
 import { PERMISSIONS } from "./permissions";
@@ -307,6 +308,15 @@ export default function AdminLayout() {
               <ShieldCheck size={11} className="inline mr-1" />
               {user?.role === "admin" ? "Admin" : "Editor"}
             </span>
+
+            <Link
+              to="/admin/users?changePassword=self"
+              className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-navy hover:bg-slate-100 hover:border-navy transition"
+              title="Change your password with email OTP verification"
+            >
+              <KeyRound size={12} className="text-gold" />
+              <span className="hidden sm:inline">Password</span>
+            </Link>
           </div>
         </div>
 

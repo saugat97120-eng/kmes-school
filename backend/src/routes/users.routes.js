@@ -32,6 +32,8 @@ function publicUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    isApproved: user.isApproved !== false,
+    approvedAt: user.approvedAt,
     isLocked: Boolean(user.lockUntil && user.lockUntil > new Date()),
     lockUntil: user.lockUntil,
     failedLoginAttempts: user.failedLoginAttempts || 0,
@@ -72,11 +74,15 @@ router.post(
 
       // Build the document from an explicit allow-list. No permissions array
       // is ever accepted from the client.
+      const isApproved = req.body.isApproved !== undefined ? Boolean(req.body.isApproved) : true;
       const doc = {
         name: String(req.body.name).trim(),
         email: String(req.body.email).toLowerCase().trim(),
         password: req.body.password,
         role: req.body.role === "admin" ? "admin" : "editor",
+        isApproved,
+        approvedAt: isApproved ? new Date() : null,
+        approvedBy: isApproved ? req.user.id : null,
       };
 
       const user = await User.create(doc);
@@ -134,6 +140,22 @@ router.put("/:id", async (req, res, next) => {
         });
       }
       update.role = validRole;
+    }
+
+    if (req.body.isApproved !== undefined) {
+      const isApproved = Boolean(req.body.isApproved);
+      if (!isApproved && user.role === "admin") {
+        const ok = await ensureNotLastAdmin(user);
+        if (!ok) {
+          return res.status(400).json({
+            success: false,
+            message: "Cannot revoke approval of the last remaining administrator.",
+          });
+        }
+      }
+      update.isApproved = isApproved;
+      update.approvedAt = isApproved ? new Date() : null;
+      update.approvedBy = isApproved ? req.user.id : null;
     }
 
     const user = await User.findById(req.params.id);
@@ -220,6 +242,37 @@ router.delete("/:id", async (req, res, next) => {
     });
 
     res.json({ success: true, message: "Deleted" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PUT /api/users/:id/approve — explicitly approve a pending account
+router.put("/:id/approve", async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    user.isApproved = true;
+    user.approvedAt = new Date();
+    user.approvedBy = req.user.id;
+    await user.save();
+
+    await logActivity({
+      req,
+      action: "user_approve",
+      resource: "users",
+      resourceId: user._id.toString(),
+      resourceLabel: `${user.name} (${user.role})`,
+    });
+
+    res.json({
+      success: true,
+      message: `Account for ${user.name} has been approved.`,
+      data: publicUser(user),
+    });
   } catch (err) {
     next(err);
   }

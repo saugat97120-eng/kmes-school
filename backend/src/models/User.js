@@ -20,6 +20,17 @@ const userSchema = new mongoose.Schema(
     lockUntil: { type: Date, default: null },
     // Clerk user ID integration
     clerkUserId: { type: String, default: null, index: true },
+    // Account Approval System: only accounts approved by an admin can access the portal
+    isApproved: { type: Boolean, default: true },
+    approvedAt: { type: Date, default: null },
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    // OTP Identity Verification (In-page password change for self & editors)
+    // Raw OTP is NEVER stored; only its SHA-256 hash is persisted
+    otpHash: { type: String, default: null },
+    otpExpires: { type: Date, default: null },
+    otpPurpose: { type: String, default: null },
+    otpTargetUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    otpAttempts: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

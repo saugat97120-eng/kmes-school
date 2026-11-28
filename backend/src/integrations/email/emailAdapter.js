@@ -25,6 +25,7 @@ export class MockEmailAdapter {
   clear() {
     this.deliveries.length = 0;
     this.securityNotifications = [];
+    this.otpEmails = [];
   }
 
   // Never performs a real email send. Records a sanitized delivery record for
@@ -44,6 +45,13 @@ export class MockEmailAdapter {
     return { ok: true, mock: true };
   }
 
+  // OTP identity verification emails for in-page password management.
+  async sendOtpEmail({ to, otp, purpose, targetUserName }) {
+    this.otpEmails = this.otpEmails || [];
+    this.otpEmails.push({ to, otp, purpose, targetUserName });
+    return { ok: true, mock: true };
+  }
+
   _count() {
     return this.deliveries.length;
   }
@@ -59,6 +67,11 @@ export class NoopEmailAdapter {
   }
 
   async sendSecurityNotification() {
+    // Intentionally does nothing.
+    return { ok: true, mock: true };
+  }
+
+  async sendOtpEmail() {
     // Intentionally does nothing.
     return { ok: true, mock: true };
   }

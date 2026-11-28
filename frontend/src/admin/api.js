@@ -174,7 +174,20 @@ export const api = {
   createUser: (payload) => request("/api/users", { method: "POST", body: JSON.stringify(payload) }),
   updateUser: (id, payload) =>
     request(`/api/users/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+  approveUser: (id) => request(`/api/users/${id}/approve`, { method: "PUT" }),
   deleteUser: (id) => request(`/api/users/${id}`, { method: "DELETE" }),
+
+  // OTP Identity Verification for password change (self & editors)
+  requestPasswordOtp: (targetUserId) =>
+    request("/api/auth/request-password-otp", {
+      method: "POST",
+      body: JSON.stringify({ targetUserId }),
+    }),
+  verifyPasswordOtp: (payload) =>
+    request("/api/auth/verify-password-otp", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   getActivityLogs: (params) => request(`/api/activity-logs${qs(params)}`),
 

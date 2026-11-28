@@ -12,7 +12,8 @@ import {
   buildResetLink,
   GENERIC_RESET_RESPONSE,
 } from "../utils/resetToken.js";
-import { sendPasswordReset, sendSecurityNotification } from "../integrations/email/emailService.js";
+import { sendPasswordReset, sendSecurityNotification, sendOtpEmail } from "../integrations/email/emailService.js";
+import { generateOtp, hashOtp, verifyOtp, maskEmail } from "../utils/otp.js";
 import { env } from "../config/env.js";
 import {
   GENERIC_REGISTRATION_DENIED,
@@ -33,6 +34,7 @@ function publicUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    isApproved: user.isApproved !== false,
     permissions: getPermissionsForRole(user.role),
   };
 }
@@ -54,6 +56,8 @@ async function ensureDevelopmentAdminUser() {
       email,
       password,
       role: "admin",
+      isApproved: true,
+      approvedAt: new Date(),
     });
   } else {
     user.name = user.name || "Development Admin";
@@ -274,6 +278,8 @@ router.post(
           email,
           password: req.body.password,
           role: "admin",
+          isApproved: true,
+          approvedAt: new Date(),
         });
         created = true;
         return res.status(201).json({
@@ -399,6 +405,15 @@ router.post(
         await user.save({ validateBeforeSave: false });
       }
 
+      // Check if account is approved by administration
+      if (user.isApproved === false) {
+        return res.status(403).json({
+          success: false,
+          pendingApproval: true,
+          message: "Your account is pending administrator approval before you can access the system.",
+        });
+      }
+
       await logActivity({
         req: { ...req, user: { id: user._id, name: user.name, email: user.email, role: user.role } },
         action: "login",
@@ -494,5 +509,207 @@ router.post("/clerk-sync", async (req, res, next) => {
     next(err);
   }
 });
+
+// POST /api/auth/request-password-otp
+// Generates a 6-digit numeric OTP and sends it via email to the authenticated user.
+// Can be used for changing self password or an editor's password (by admin).
+router.post("/request-password-otp", requireAuth, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const { targetUserId } = req.body;
+    let targetUser = user;
+
+    if (targetUserId && String(targetUserId) !== String(user._id)) {
+      if (user.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          message: "Only administrators can request password changes for other users.",
+        });
+      }
+      targetUser = await User.findById(targetUserId);
+      if (!targetUser) {
+        return res.status(404).json({ success: false, message: "Target user not found" });
+      }
+    }
+
+    // Rate-limiting: prevent requesting a new code if one was issued in the last 60 seconds
+    if (
+      user.otpExpires &&
+      user.otpExpires > new Date() &&
+      user.otpExpires.getTime() - Date.now() > 9 * 60 * 1000
+    ) {
+      return res.status(429).json({
+        success: false,
+        message: "A verification code was recently sent. Please wait 60 seconds before requesting another code.",
+      });
+    }
+
+    const otp = generateOtp();
+    user.otpHash = hashOtp(otp);
+    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    user.otpPurpose = "password_change";
+    user.otpTargetUserId = targetUser._id;
+    user.otpAttempts = 0;
+    await user.save({ validateBeforeSave: false });
+
+    try {
+      await sendOtpEmail({
+        to: user.email,
+        otp,
+        purpose: "password_change",
+        targetUserName: String(targetUser._id) === String(user._id) ? "your own account" : targetUser.name,
+      });
+    } catch (err) {
+      console.error("[email] OTP delivery failed:", err.message);
+    }
+
+    await logActivity({
+      req,
+      action: "otp_requested",
+      resource: "auth",
+      resourceId: user._id.toString(),
+      resourceLabel: `${user.name} (${user.email})`,
+      meta: {
+        targetUserId: targetUser._id.toString(),
+        targetEmail: targetUser.email,
+        isSelf: String(targetUser._id) === String(user._id),
+      },
+    });
+
+    res.json({
+      success: true,
+      message: `A 6-digit verification code has been sent to ${maskEmail(user.email)}. Valid for 10 minutes.`,
+      maskedEmail: maskEmail(user.email),
+      expiresAt: user.otpExpires,
+      targetUserId: targetUser._id,
+      targetName: targetUser.name,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/auth/verify-password-otp
+// Verifies the 6-digit OTP and applies the new password for self or target user.
+router.post(
+  "/verify-password-otp",
+  requireAuth,
+  [
+    body("otp").isString().trim().isLength({ min: 6, max: 6 }).withMessage("A 6-digit OTP code is required"),
+    body("newPassword").isLength({ min: 6 }).withMessage("Password must be at least 6 characters"),
+  ],
+  async (req, res, next) => {
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ success: false, errors: errors.array() });
+      }
+
+      const user = await User.findById(req.user.id);
+      if (!user) {
+        return res.status(404).json({ success: false, message: "User not found" });
+      }
+
+      if (!user.otpHash || !user.otpExpires || user.otpExpires.getTime() < Date.now()) {
+        return res.status(400).json({
+          success: false,
+          message: "Verification code has expired or was not requested. Please request a new code.",
+        });
+      }
+
+      if ((user.otpAttempts || 0) >= 5) {
+        user.otpHash = null;
+        user.otpExpires = null;
+        user.otpPurpose = null;
+        user.otpTargetUserId = null;
+        user.otpAttempts = 0;
+        await user.save({ validateBeforeSave: false });
+        return res.status(400).json({
+          success: false,
+          message: "Too many failed attempts. For security, this verification code has been cancelled. Please request a new code.",
+        });
+      }
+
+      const isValid = verifyOtp(req.body.otp, user.otpHash);
+      if (!isValid) {
+        user.otpAttempts = (user.otpAttempts || 0) + 1;
+        await user.save({ validateBeforeSave: false });
+        const remaining = 5 - user.otpAttempts;
+        return res.status(400).json({
+          success: false,
+          message: `Invalid verification code. ${remaining} attempt(s) remaining.`,
+        });
+      }
+
+      const targetId = req.body.targetUserId || user.otpTargetUserId || user._id;
+      if (String(targetId) !== String(user._id) && user.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          message: "Only administrators can change passwords for other users.",
+        });
+      }
+
+      const targetUser = await User.findById(targetId).select("+password");
+      if (!targetUser) {
+        return res.status(404).json({ success: false, message: "Target user not found" });
+      }
+
+      targetUser.password = req.body.newPassword;
+      targetUser.failedLoginAttempts = 0;
+      targetUser.lockUntil = null;
+      await targetUser.bumpAuthVersion();
+      await targetUser.save();
+
+      // Clear OTP state on user
+      user.otpHash = null;
+      user.otpExpires = null;
+      user.otpPurpose = null;
+      user.otpTargetUserId = null;
+      user.otpAttempts = 0;
+      await user.save({ validateBeforeSave: false });
+
+      try {
+        await sendSecurityNotification({
+          to: targetUser.email,
+          subject: "Your KMES School password was changed",
+          text: `The password for your KMES School account was changed by ${user.name} (${user.email}). If you did not authorize this, contact administration immediately.`,
+        });
+        if (String(targetUser._id) !== String(user._id)) {
+          await sendSecurityNotification({
+            to: user.email,
+            subject: `Password changed for ${targetUser.name}`,
+            text: `You successfully updated the password for ${targetUser.name} (${targetUser.email}).`,
+          });
+        }
+      } catch (err) {
+        console.error("[email] Security notification failed:", err.message);
+      }
+
+      await logActivity({
+        req,
+        action: "password_change_otp",
+        resource: "users",
+        resourceId: targetUser._id.toString(),
+        resourceLabel: `${targetUser.name} (${targetUser.role})`,
+        meta: {
+          targetUserId: targetUser._id.toString(),
+          changedBy: user._id.toString(),
+          isSelf: String(targetUser._id) === String(user._id),
+        },
+      });
+
+      res.json({
+        success: true,
+        message: `Password for ${targetUser.name} has been updated successfully.`,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 export default router;

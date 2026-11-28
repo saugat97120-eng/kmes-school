@@ -130,3 +130,12 @@ export async function sendInquiryNotification({ name, email, phone, subject, mes
   }
   return { ok: true, mock: true };
 }
+
+// Deliver a 6-digit OTP identity verification code to an account email.
+export async function sendOtpEmail({ to, otp, purpose, targetUserName }) {
+  const adapter = getEmailAdapter();
+  if (typeof adapter.sendOtpEmail === "function") {
+    return adapter.sendOtpEmail({ to, otp, purpose, targetUserName });
+  }
+  return { ok: true, mock: true };
+}

@@ -139,6 +139,51 @@ export class ResendEmailAdapter {
     return { ok: true, id: result.data?.id };
   }
 
+  async sendOtpEmail({ to, otp, purpose, targetUserName }) {
+    this.assertConfigured();
+    const resend = this._getClient();
+    const from = this._getFromAddress();
+
+    const actionDescription = targetUserName
+      ? `password change for ${escapeHtml(targetUserName)}`
+      : "your account password change";
+
+    const result = await resend.emails.send({
+      from,
+      to,
+      subject: `Your KMES Verification Code: ${otp}`,
+      text: [
+        `Your KMES School verification code is: ${otp}`,
+        "",
+        `This code was requested to verify identity for ${actionDescription}.`,
+        "This code is valid for 10 minutes.",
+        "If you did not request this code, contact your system administrator immediately.",
+      ].join("\n"),
+      html: `
+        <div style="font-family: sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #071426; margin: 0 0 6px 0; font-family: Georgia, serif;">Kaseni Model Secondary English School</h2>
+            <p style="color: #64748b; font-size: 13px; margin: 0;">Belbari-05, Kaseni, Morang • KMES Staff Portal</p>
+          </div>
+          <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <p style="color: #334155; font-size: 14px; margin-top: 0;">Your 6-digit identity verification code is:</p>
+            <div style="font-family: monospace, monospace; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #071426; background: #ffffff; padding: 14px 20px; border: 2px dashed #cbd5e1; border-radius: 8px; display: inline-block; margin: 12px 0;">${escapeHtml(otp)}</div>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 0;">Requested for <strong>${actionDescription}</strong>. Valid for <strong>10 minutes</strong>.</p>
+          </div>
+          <p style="color: #94a3b8; font-size: 12px; text-align: center; margin-top: 20px; margin-bottom: 0;">
+            If you did not perform this request, please contact school administration immediately.
+          </p>
+        </div>
+      `,
+    });
+
+    if (result.error) {
+      throw new Error(`Resend OTP delivery failed: ${result.error.message || JSON.stringify(result.error)}`);
+    }
+
+    return { ok: true, id: result.data?.id };
+  }
+
   async sendInquiryNotification({ name, email, phone, subject, message }) {
     this.assertConfigured();
     const resend = this._getClient();
