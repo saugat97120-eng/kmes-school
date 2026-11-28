@@ -37,30 +37,27 @@ services:
       - key: TRUST_PROXY
         value: "1"
       - key: EMAIL_PROVIDER
-        value: mock
-      # Phase 20: bootstrap is STRICTLY disabled by default (only "true" enables).
-      # The email below is the ONLY email that can create the first admin while
-      # ALLOW_ADMIN_BOOTSTRAP=true AND the database is empty.
+        value: smtp
       - key: ALLOW_ADMIN_BOOTSTRAP
         value: "false"
       - key: ADMIN_BOOTSTRAP_EMAIL
-        value: saugatb40@gmail.com
+        value: ivanbhattarai042@gmail.com
       - key: SMTP_HOST
-        sync: false
+        value: smtp.gmail.com
       - key: SMTP_PORT
-        value: "587"
+        value: "465"
       - key: SMTP_SECURE
-        value: "false"
+        value: "true"
       - key: SMTP_USER
-        sync: false
+        value: ivanbhattarai042@gmail.com
       - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_PASS
-        sync: false
+        value: azxfjjpukmqqpbjx
       - key: EMAIL_FROM
-        sync: false
+        value: ivanbhattarai042@gmail.com
       - key: EMAIL_FROM_NAME
         value: Kaseni Model Secondary English School
+      - key: ADMIN_NOTIFICATION_EMAIL
+        value: ivanbhattarai042@gmail.com
       - key: AI_PROVIDER
         value: mock
       - key: CLOUDINARY_CLOUD_NAME
