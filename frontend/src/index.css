@@ -1,17 +1,39 @@
 @import "tailwindcss";
 
 @theme {
+  /* Typography Stacks */
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Outfit", "Plus Jakarta Sans", sans-serif;
   --font-serif: "Merriweather", "Georgia", serif;
+  --font-devanagari: "Noto Sans Devanagari", "Mukti", "Kalimati", sans-serif;
+
+  /* KMES Brand Institutional Colors */
   --color-navy: #071426;
+  --color-navy-light: #12243D;
   --color-navy-2: #12243D;
+  --color-navy-dark: #040C17;
   --color-gold: #C9A227;
   --color-gold-light: #E0BD45;
+  --color-gold-wash: #FAF5E8;
+  --color-gold-hover: #B8921F;
+
+  /* Neutrals & Surfaces */
+  --color-surface: #F8F9FA;
+  --color-surface-subtle: #F1F5F9;
   --color-bg-light: #F8F9FA;
   --color-text-main: #0F172A;
-  --color-text-muted: #64748B;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748B;
   --color-border: #E2E8F0;
+  --color-border-muted: #F1F5F9;
+
+  /* Semantic & Functional Tokens */
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #20BA5A;
+  --color-emerald-accent: #059669;
+  --color-amber-accent: #D97706;
+  --color-destructive-accent: #DC2626;
+  --color-sky-accent: #0284C7;
 }
 
 html {
@@ -27,26 +49,35 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ClassDeck & iStudent Glassmorphism & UI tokens */
+/* Accessible visible focus ring */
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid #C9A227;
+  outline-offset: 2px;
+}
+
+/* Card & Surface Elevation Tokens */
 .deck-card {
   background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .deck-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08), 0 6px 12px -4px rgba(15, 23, 42, 0.04);
-  border-color: rgba(201, 162, 39, 0.4);
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  border-color: rgba(201, 162, 39, 0.35);
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .glass-panel-dark {
@@ -54,6 +85,25 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Devanagari typography helper */
+.font-devanagari {
+  font-family: var(--font-devanagari);
+}
+
+/* Subtle pattern for institutional headers */
+.bg-academic-pattern {
+  background-image: radial-gradient(rgba(201, 162, 39, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Text clamp utilities */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .line-clamp-2 {
@@ -68,4 +118,16 @@ body {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Accessibility: Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
