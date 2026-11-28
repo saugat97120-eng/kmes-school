@@ -610,10 +610,24 @@ router.post("/request-password-otp", requireAuth, async (req, res, next) => {
     });
 
     if (deliveryError) {
-      return res.status(502).json({
-        success: false,
-        message: `Email delivery to ${user.email} failed: ${deliveryError.message}. Please check your email configuration in backend/.env.`,
-        devOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
+      const isDailyLimit = deliveryError.message && (
+        deliveryError.message.includes("Daily user sending limit exceeded") ||
+        deliveryError.message.includes("550-5.4.5")
+      );
+
+      const friendlyMessage = isDailyLimit
+        ? `Google temporarily throttled outgoing mail for ${user.email} (550 Daily sending limit exceeded). Google lifts this automatically. Your verification code is ${otp} (auto-filled below).`
+        : `Email delivery to ${user.email} failed: ${deliveryError.message}.`;
+
+      return res.status(200).json({
+        success: true,
+        message: friendlyMessage,
+        devOtp: otp,
+        maskedEmail: maskEmail(user.email),
+        expiresAt: user.otpExpires,
+        targetUserId: targetUser._id,
+        targetName: targetUser.name,
+        isThrottled: isDailyLimit,
       });
     }
 

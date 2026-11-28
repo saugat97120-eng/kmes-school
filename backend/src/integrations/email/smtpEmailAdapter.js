@@ -69,7 +69,9 @@ export class SmtpEmailAdapter {
   _createTransporter() {
     const port = Number(process.env.SMTP_PORT) || 587;
     const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
+    const rawPass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS || "";
+    // Automatically strip any spaces that Google App Passwords display (e.g. "abcd efgh ijkl mnop")
+    const pass = rawPass.replace(/\s+/g, "");
     // SMTP_SECURE=true forces implicit TLS; otherwise 465 implies it by the
     // port-465 convention.
     const secure = process.env.SMTP_SECURE === "true" || port === 465;
