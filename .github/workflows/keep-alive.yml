@@ -1,0 +1,27 @@
+name: Keep-Alive 24/7
+
+on:
+  schedule:
+    # Pings every 10 minutes to prevent Render free-tier from sleeping (15-min inactivity limit)
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions dashboard
+
+jobs:
+  keep-alive:
+    name: Ping Render & MongoDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Backend & Database Health
+        run: |
+          echo "Pinging KMES Backend..."
+          URL="https://kmes-school-60eq.onrender.com/api/health"
+          RESPONSE=$(curl -s -S --max-time 60 -w "\nHTTP_STATUS:%{http_code}\nTIME_TOTAL:%{time_total}s\n" "$URL")
+          echo "$RESPONSE"
+          if echo "$RESPONSE" | grep -q "HTTP_STATUS:200"; then
+            echo "Success: Backend is alive and MongoDB connection is healthy!"
+          else
+            echo "Warning: Response was not 200, waiting 10s and retrying..."
+            sleep 10
+            curl -s -S --max-time 60 "$URL"
+          fi
