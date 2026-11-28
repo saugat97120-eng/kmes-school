@@ -24,10 +24,10 @@ function FloatingQuickContact() {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-40 print:hidden">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 print:hidden">
         {/* Expanded Quick Contact Card */}
         {open && (
-          <div className="mb-3 w-80 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl transition-all duration-200">
+          <div className="mb-3 w-[calc(100vw-2rem)] sm:w-80 max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200">
             <div className="bg-navy p-4 text-white">
               <div className="flex items-center justify-between">
                 <div>
