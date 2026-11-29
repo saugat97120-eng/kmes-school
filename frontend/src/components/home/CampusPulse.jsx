@@ -36,8 +36,8 @@ export default function CampusPulse() {
       <Container>
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <SectionHeading
-            eyebrow="Campus Updates"
-            title="Live Campus Pulse"
+            eyebrow="School Updates"
+            title="Live School Pulse"
             nepaliTitle="सूचना तथा आगामी कार्यक्रमहरू"
             description="Stay informed with real-time administrative notices, examination routines, and upcoming school calendar events."
           />

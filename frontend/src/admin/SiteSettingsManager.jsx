@@ -385,7 +385,7 @@ export default function SiteSettingsManager() {
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                    Campus Physical Address
+                    School Physical Address
                   </label>
                   <input
                     type="text"

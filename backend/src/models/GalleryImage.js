@@ -7,8 +7,8 @@ const galleryImageSchema = new mongoose.Schema(
     src: { type: String, required: true },
     category: {
       type: String,
-      enum: ["School", "Campus", "Events", "Sports", "Achievements"],
-      default: "School",
+      enum: ["School Life", "School Grounds", "Events", "Sports", "Achievements", "School", "Campus"],
+      default: "School Life",
     },
     published: { type: Boolean, default: true },
     deletedAt: { type: Date, default: null },

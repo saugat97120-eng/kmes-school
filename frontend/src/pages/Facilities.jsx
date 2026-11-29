@@ -40,7 +40,7 @@ export default function Facilities() {
   return (
     <div className="bg-white">
       <PageHeader
-        eyebrow="Campus Infrastructure"
+        eyebrow="School Infrastructure"
         title="School Facilities & Learning Spaces"
         nepaliTitle="भौतिक पूर्वाधार तथा सुविधाहरू"
         description="Designed to support interactive scientific experimentation, multimedia computer literacy, quiet reading, and healthy outdoor recreation."

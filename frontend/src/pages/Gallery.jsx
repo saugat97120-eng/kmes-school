@@ -37,7 +37,7 @@ export default function Gallery() {
       ? gallery
       : gallery.filter((g) => {
           if (active === "School Life") {
-            return g.category === "School Life" || g.category === "School" || g.category === "Campus";
+            return g.category === "School Life" || g.category === "School" || g.category === "Campus" || g.category === "School Grounds";
           }
           return g.category === active;
         });

@@ -162,7 +162,7 @@ flowchart TD
 1. `User` (`users`) — Name, email, bcrypt hash, role (`admin`/`editor`), `authVersion`, `passwordResetTokenHash`, `passwordResetExpires`, `failedLoginAttempts`, `lockUntil`, `clerkUserId`.
 2. `Notice` (`notices`) — School notices/circulars, pinned flag, attachments, workflow status, soft delete.
 3. `Event` (`events`) — Event dates, locations, cover images, workflow status.
-4. `Facility` (`facilities`) — Campus facilities, descriptions, images, status.
+4. `Facility` (`facilities`) — School facilities, descriptions, images, status.
 5. `Activity` (`activities`) — Co-curricular programs, sports, scouts, clubs.
 6. `Achievement` (`achievements`) — SEE & student honors, year, category.
 7. `GalleryImage` (`galleryimages`) — Album photos, categories, R2/Cloudinary public IDs.
@@ -231,7 +231,7 @@ All checks below were executed directly against the repository at commit `ea2c9b
    * Enable the **Facebook** Social Connection toggle in the Clerk Dashboard for 1-click Facebook admin login.
    * Generate a Meta Graph API Page Access Token for Page ID `61554117025008` and add `FACEBOOK_PAGE_ID` + `FACEBOOK_PAGE_ACCESS_TOKEN` to Render (per [`docs/FACEBOOK_INTEGRATION_GUIDE.md`](docs/FACEBOOK_INTEGRATION_GUIDE.md)).
 5. **Cloudflare R2 (Optional):** If desired later, add a payment method in Cloudflare Billing to activate R2 free tier (10 GB), create bucket `kmes-school-media`, connect `media.kmes.edu.np`, and add `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` to Render.
-6. **Populate Real Campus Content:** Replace seed/Unsplash placeholder images and test user `test.editor.phase4@kmes.edu.np` via `/admin` (as flagged by `npm run audit:content`).
+6. **Populate Real School Content:** Replace seed/Unsplash placeholder images and test user `test.editor.phase4@kmes.edu.np` via `/admin` (as flagged by `npm run audit:content`).
 7. **Update Stale Assertions in `backend/tests/phase-20.unit.mjs`:** Align bootstrap email test assertion and unknown-provider assertion with current `ivanbhattarai042@gmail.com` default and `resend` support so GitHub Actions CI passes `phase-20.unit.mjs`.
 
 ---

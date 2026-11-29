@@ -57,7 +57,7 @@ export default function Contact() {
         eyebrow="Help Desk & Inquiries"
         title="Contact Our Administration"
         nepaliTitle="सम्पर्क तथा सोधपुछ"
-        description="We welcome campus visits from parents and inquiries regarding admissions, curriculum, bus routes, and fee structures."
+        description="We welcome visits to our school from parents and inquiries regarding admissions, curriculum, bus routes, and fee structures."
       />
 
       <section className="py-16 sm:py-20">
@@ -67,7 +67,7 @@ export default function Contact() {
             <div className="lg:col-span-5 space-y-6">
               <div>
                 <h3 className="font-display text-xl font-bold text-navy">
-                  Campus Address & Lines
+                  School Address & Lines
                 </h3>
                 <p className="mt-1.5 text-xs text-slate-500">
                   Visit the school office during normal working hours or call our direct line.
@@ -78,7 +78,7 @@ export default function Contact() {
                 <div className="flex items-start gap-3 pt-2">
                   <MapPin size={18} className="text-gold shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-navy block text-xs uppercase tracking-wider">Campus Location</span>
+                    <span className="font-semibold text-navy block text-xs uppercase tracking-wider">School Location</span>
                     <span className="text-xs">{address}</span>
                   </div>
                 </div>

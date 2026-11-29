@@ -21,7 +21,7 @@ export default function Home() {
       {/* 2. Interactive ClassDeck & iStudent Launcher */}
       <ClassDeckHub onOpenPortal={openPortal} />
 
-      {/* 3. Live Campus Pulse: Official Notices & Upcoming Events */}
+      {/* 3. Live School Pulse: Official Notices & Upcoming Events */}
       <CampusPulse />
 
       {/* 4. Institutional Profile & Government Recognition */}
@@ -33,7 +33,7 @@ export default function Home() {
       {/* 6. Leadership Direction & Principal's Desk */}
       <LeadershipSection />
 
-      {/* 7. Modern Facilities: Labs, Library & Campus */}
+      {/* 7. Modern Facilities: Labs, Library & School Grounds */}
       <FacilitiesSection />
 
       {/* 8. Student Hall of Fame & SEE Board Honors */}

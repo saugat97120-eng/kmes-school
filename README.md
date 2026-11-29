@@ -86,7 +86,7 @@ flowchart TD
 | `users` | `User.js` | User accounts, roles, `authVersion`, lockout & `clerkUserId` | `{ email: 1 }` (unique), `{ clerkUserId: 1 }` |
 | `notices` | `Notice.js` | Announcements, circulars, attachments | `{ deletedAt: 1, status: 1, createdAt: -1 }` |
 | `events` | `Event.js` | School calendar, events, venues, cover photos | `{ deletedAt: 1, status: 1, date: 1 }` |
-| `facilities` | `Facility.js` | Campus infrastructure, features, descriptions | `{ deletedAt: 1, status: 1 }` |
+| `facilities` | `Facility.js` | School infrastructure, features, descriptions | `{ deletedAt: 1, status: 1 }` |
 | `activities` | `Activity.js` | Clubs, sports, co-curricular programs | `{ deletedAt: 1, status: 1 }` |
 | `achievements` | `Achievement.js` | Student awards, academic honors, dates | `{ deletedAt: 1, status: 1 }` |
 | `galleryimages` | `GalleryImage.js` | Media gallery photos, R2/Cloudinary public IDs | `{ deletedAt: 1, status: 1 }` |
