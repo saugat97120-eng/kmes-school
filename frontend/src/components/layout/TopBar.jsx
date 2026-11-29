@@ -2,6 +2,7 @@ import { Phone, Mail, Share2, Calendar, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSiteSettings } from "../../context/useSiteSettings";
 import { isPlaceholder } from "../../utils/format";
+import TikTokIcon from "../common/TikTokIcon";
 
 export default function TopBar() {
   const { settings } = useSiteSettings();
@@ -42,15 +43,29 @@ export default function TopBar() {
         </div>
 
         {/* Right: Social & Staff Portal */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5">
           <a
             href={settings.facebookUrl || "https://www.facebook.com/61554117025008"}
             className="flex items-center gap-1.5 text-gold hover:text-white transition-colors font-semibold"
             target="_blank"
             rel="noreferrer"
+            aria-label="KMES Facebook Page"
           >
             <Share2 size={13} />
-            <span>Follow on Facebook</span>
+            <span>Facebook</span>
+          </a>
+
+          <span className="text-white/20">•</span>
+
+          <a
+            href={settings.tiktokUrl || "https://www.tiktok.com/@kaseni.model.engl"}
+            className="flex items-center gap-1.5 text-gold hover:text-white transition-colors font-semibold"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="KMES TikTok"
+          >
+            <TikTokIcon size={12} />
+            <span>TikTok</span>
           </a>
 
           <span className="text-white/20">•</span>

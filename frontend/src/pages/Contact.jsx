@@ -9,6 +9,7 @@ import { API_BASE } from "../config";
 import { isPlaceholder } from "../utils/format";
 import WhatsAppInquiryModal from "../components/common/WhatsAppInquiryModal";
 import { buildWhatsAppUrl, cleanPhoneNumber, DEFAULT_WHATSAPP_NUMBER } from "../utils/whatsapp";
+import TikTokIcon from "../components/common/TikTokIcon";
 
 const FIELD_LIMITS = { name: 100, email: 254, phone: 30, subject: 200, message: 5000 };
 
@@ -111,19 +112,37 @@ export default function Contact() {
                   </div>
                 </div>
 
-                {settings.facebookUrl && (
+                {(settings.facebookUrl || settings.tiktokUrl) && (
                   <div className="flex items-start gap-3 pt-3.5">
                     <Share2 size={18} className="text-gold shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-navy block text-xs uppercase tracking-wider">Social Feed</span>
-                      <a
-                        href={settings.facebookUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-bold text-navy hover:text-gold transition inline-flex items-center gap-1"
-                      >
-                        Official Facebook Page
-                      </a>
+                      <span className="font-semibold text-navy block text-xs uppercase tracking-wider">Social Channels</span>
+                      <div className="flex flex-wrap items-center gap-3 mt-0.5">
+                        {settings.facebookUrl && (
+                          <a
+                            href={settings.facebookUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-bold text-navy hover:text-gold transition inline-flex items-center gap-1.5"
+                          >
+                            <span>Official Facebook Page</span>
+                          </a>
+                        )}
+                        {settings.facebookUrl && settings.tiktokUrl && (
+                          <span className="text-slate-300">•</span>
+                        )}
+                        {settings.tiktokUrl && (
+                          <a
+                            href={settings.tiktokUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-bold text-navy hover:text-gold transition inline-flex items-center gap-1.5"
+                          >
+                            <TikTokIcon size={13} className="text-slate-900" />
+                            <span>Official TikTok</span>
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}

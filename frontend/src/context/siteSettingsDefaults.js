@@ -14,6 +14,7 @@ export const siteSettingsDefaults = {
   phone: "+977 9842089044, 9817361024",
   email: "ivanbhattarai042@gmail.com",
   facebookUrl: "https://www.facebook.com/61554117025008",
+  tiktokUrl: "https://www.tiktok.com/@kaseni.model.engl",
   principalName: "Ivan Bhattarai",
   principalTitle: "Principal",
   principalPhoto: "",

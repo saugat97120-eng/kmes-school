@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Share2, Clock, GraduationCap, ShieldCheck } from "
 import { useSiteSettings } from "../../context/useSiteSettings";
 import { useIStudent } from "../../context/useIStudent";
 import { isPlaceholder } from "../../utils/format";
+import TikTokIcon from "../common/TikTokIcon";
 
 export default function Footer() {
   const { settings } = useSiteSettings();
@@ -110,6 +111,18 @@ export default function Footer() {
                 >
                   <Share2 size={15} />
                   <span>Official Facebook Page</span>
+                </a>
+              )}
+
+              {settings.tiktokUrl && (
+                <a
+                  href={settings.tiktokUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-gold hover:text-white transition font-bold"
+                >
+                  <TikTokIcon size={15} />
+                  <span>Official TikTok</span>
                 </a>
               )}
             </div>

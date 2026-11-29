@@ -28,6 +28,7 @@ const defaultValues = {
   phone: "+977 9842089044",
   email: "ivanbhattarai042@gmail.com",
   facebookUrl: "https://www.facebook.com/61554117025008",
+  tiktokUrl: "https://www.tiktok.com/@kaseni.model.engl",
   principalName: "Ivan Bhattarai",
   principalTitle: "Principal",
   principalPhoto: "",
@@ -410,17 +411,32 @@ export default function SiteSettingsManager() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Official Facebook Page URL
-                </label>
-                <input
-                  type="text"
-                  value={settings.facebookUrl || ""}
-                  onChange={(e) => handleChange("facebookUrl", e.target.value)}
-                  placeholder="https://www.facebook.com/..."
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy"
-                />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Official Facebook Page URL
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.facebookUrl || ""}
+                    onChange={(e) => handleChange("facebookUrl", e.target.value)}
+                    placeholder="https://www.facebook.com/..."
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Official TikTok URL
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.tiktokUrl || ""}
+                    onChange={(e) => handleChange("tiktokUrl", e.target.value)}
+                    placeholder="https://www.tiktok.com/@..."
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy"
+                  />
+                </div>
               </div>
             </div>
           )}

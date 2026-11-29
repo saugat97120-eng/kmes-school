@@ -20,6 +20,7 @@ const SETTINGS_STRING_FIELDS = [
   "phone",
   "email",
   "facebookUrl",
+  "tiktokUrl",
   "principalName",
   "principalTitle",
   "principalPhoto",
@@ -40,6 +41,7 @@ const SETTINGS_URL_FIELDS = new Set([
   "principalPhoto",
   "directorPhoto",
   "facebookUrl",
+  "tiktokUrl",
 ]);
 
 export const SITE_SETTINGS_ALLOWLIST = new Set([...SETTINGS_STRING_FIELDS, "published"]);

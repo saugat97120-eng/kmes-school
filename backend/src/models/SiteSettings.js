@@ -26,6 +26,7 @@ const siteSettingsSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     email: { type: String, default: "info@kmes.edu.np" },
     facebookUrl: { type: String, default: "https://www.facebook.com/61554117025008" },
+    tiktokUrl: { type: String, default: "https://www.tiktok.com/@kaseni.model.engl" },
     principalName: { type: String, default: "Principal" },
     principalTitle: { type: String, default: "Principal" },
     principalPhoto: { type: String, default: "" },

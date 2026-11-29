@@ -5,10 +5,13 @@ import GalleryCard from "../components/cards/GalleryCard";
 import GalleryLightbox from "../components/common/GalleryLightbox";
 import CardSkeleton from "../components/common/CardSkeleton";
 import { fetchGallery, handleFetchError } from "../utils/apiHelpers";
+import { useSiteSettings } from "../context/useSiteSettings";
+import TikTokIcon from "../components/common/TikTokIcon";
 
 const categories = ["All", "School Life", "Events", "Sports", "Achievements"];
 
 export default function Gallery() {
+  const { settings } = useSiteSettings();
   const [gallery, setGallery] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -56,24 +59,36 @@ export default function Gallery() {
             </div>
           )}
 
-          {/* Category Tabs */}
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => {
-                  setActive(c);
-                  setSelectedIdx(null);
-                }}
-                className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                  active === c
-                    ? "bg-navy text-white shadow-xs"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+          {/* Category Tabs & TikTok Video Reel link */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => {
+                    setActive(c);
+                    setSelectedIdx(null);
+                  }}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                    active === c
+                      ? "bg-navy text-white shadow-xs"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <a
+              href={settings.tiktokUrl || "https://www.tiktok.com/@kaseni.model.engl"}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-xs hover:border-gold hover:text-gold transition-all shrink-0 self-start sm:self-auto"
+            >
+              <TikTokIcon size={14} className="text-slate-900" />
+              <span>Watch School Life on TikTok</span>
+            </a>
           </div>
 
           {loading ? (

@@ -151,6 +151,11 @@ check("site settings: valid http(s) URL normalized", () => {
   assert.strictEqual(r.ok, true);
   assert.strictEqual(r.payload.facebookUrl, "https://www.facebook.com/kmes");
 });
+check("site settings: valid tiktokUrl http(s) URL normalized", () => {
+  const r = cmsValidation.sanitizeSiteSettings({ tiktokUrl: "https://www.tiktok.com/@kaseni.model.engl" });
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.payload.tiktokUrl, "https://www.tiktok.com/@kaseni.model.engl");
+});
 check("site settings: non-string rejected", () => {
   const r = cmsValidation.sanitizeSiteSettings({ schoolName: 123 });
   assert.strictEqual(r.ok, false);
