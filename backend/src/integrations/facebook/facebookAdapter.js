@@ -58,6 +58,10 @@ function toFacebookError(err) {
   if (err?.name === "AbortError" || err?.cause?.code === "ECONNREFUSED" || err?.cause?.code === "ENOTFOUND") {
     return new FacebookError("network", "Facebook is unreachable. Check your connection.");
   }
+  const metaMessage = body?.error?.message;
+  if (metaMessage && typeof metaMessage === "string" && metaMessage.length < 200) {
+    return new FacebookError("api_error", metaMessage);
+  }
   return new FacebookError("api_error", "Facebook returned an unexpected response.");
 }
 
@@ -174,15 +178,23 @@ export class FacebookAdapter {
   // Fetch recent posts from the Page. `limit` is bounded/down-clamped here so a
   // frontend can never request an unbounded window.
   async getRecentPosts({ limit = 25 } = {}) {
+    const c = this.config;
+    if (!c.pageId || !c.pageAccessToken) {
+      throw new FacebookError("invalid_config", "Facebook is not configured. Set FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN.");
+    }
     const safeLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
-    const url = `https://graph.facebook.com/v19.0/${this.config.pageId}/posts?fields=id,message,story,permalink_url,created_time,updated_time,full_picture,attachments{media, subattachments{media}}&limit=${safeLimit}&access_token=${encodeURIComponent(this.config.pageAccessToken)}`;
+    const url = `https://graph.facebook.com/v19.0/${c.pageId}/posts?fields=id,message,story,permalink_url,created_time,updated_time,full_picture,attachments{media, subattachments{media}}&limit=${safeLimit}&access_token=${encodeURIComponent(c.pageAccessToken)}`;
     const data = await fetchJson(url);
     const posts = Array.isArray(data?.data) ? data.data.map(normalizePost) : [];
     return { posts, next: data?.paging?.next || null };
   }
 
   async getPost(postId) {
-    const url = `https://graph.facebook.com/v19.0/${postId}?fields=id,message,story,permalink_url,created_time,updated_time,full_picture,attachments{media, subattachments{media}}&access_token=${encodeURIComponent(this.config.pageAccessToken)}`;
+    const c = this.config;
+    if (!c.pageId || !c.pageAccessToken) {
+      throw new FacebookError("invalid_config", "Facebook is not configured. Set FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN.");
+    }
+    const url = `https://graph.facebook.com/v19.0/${postId}?fields=id,message,story,permalink_url,created_time,updated_time,full_picture,attachments{media, subattachments{media}}&access_token=${encodeURIComponent(c.pageAccessToken)}`;
     const data = await fetchJson(url);
     return normalizePost(data);
   }

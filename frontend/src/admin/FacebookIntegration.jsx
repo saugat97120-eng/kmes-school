@@ -80,6 +80,10 @@ export default function FacebookIntegration() {
   };
 
   const loadPosts = async () => {
+    if (!status?.configured) {
+      setError("Facebook Page Sync is not configured yet. Set FACEBOOK_PAGE_ACCESS_TOKEN on the backend to load posts.");
+      return;
+    }
     setLoadingPosts(true);
     setError("");
     setPosts([]);
@@ -132,6 +136,10 @@ export default function FacebookIntegration() {
   };
 
   const doSync = async () => {
+    if (!status?.configured) {
+      setError("Facebook Page Sync is not configured yet. Set FACEBOOK_PAGE_ACCESS_TOKEN on the backend to sync posts.");
+      return;
+    }
     setWorking("sync");
     setError("");
     setResult(null);
