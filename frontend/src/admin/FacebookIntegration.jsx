@@ -60,6 +60,10 @@ export default function FacebookIntegration() {
   };
 
   const testConnection = async () => {
+    if (!status?.configured) {
+      setConnection({ connected: false, reason: "Facebook Page Sync is not configured yet. Set FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN on the backend." });
+      return;
+    }
     setTesting(true);
     setError("");
     setConnection(null);
@@ -176,6 +180,14 @@ export default function FacebookIntegration() {
         >
           <RefreshCw size={14} /> Refresh Status
         </button>
+      </div>
+
+      {/* Helpful distinction notice */}
+      <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4 text-xs text-blue-800">
+        <p className="font-semibold text-blue-900">Facebook Login is active on the login page.</p>
+        <p className="mt-0.5 text-blue-700">
+          This Facebook Sync page is an optional tool for importing posts directly from the school Facebook Page into CMS drafts. Your website and user login work normally without Page Post Syncing.
+        </p>
       </div>
 
       {error && <div className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-600">{error}</div>}
