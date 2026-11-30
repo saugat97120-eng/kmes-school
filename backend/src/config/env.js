@@ -70,7 +70,7 @@ export const env = {
   cloudinaryKey: process.env.CLOUDINARY_API_KEY || "",
   cloudinarySecret: process.env.CLOUDINARY_API_SECRET || "",
 
-  facebookAppId: process.env.FACEBOOK_APP_ID || "",
+  facebookAppId: process.env.FACEBOOK_APP_ID || "1186746857250346",
   facebookAppSecret: process.env.FACEBOOK_APP_SECRET || "",
   facebookPageId: process.env.FACEBOOK_PAGE_ID || "",
   facebookPageAccessToken: process.env.FACEBOOK_PAGE_ACCESS_TOKEN || "",

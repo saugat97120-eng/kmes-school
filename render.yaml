@@ -32,6 +32,10 @@ services:
         value: "false"
       - key: TRUST_PROXY
         value: "1"
+      - key: FACEBOOK_APP_ID
+        value: "1186746857250346"
+      - key: FACEBOOK_APP_SECRET
+        sync: false
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health

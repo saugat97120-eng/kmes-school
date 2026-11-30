@@ -20,6 +20,9 @@ const userSchema = new mongoose.Schema(
     lockUntil: { type: Date, default: null },
     // Clerk user ID integration
     clerkUserId: { type: String, default: null, index: true },
+    // Meta / Facebook Login integration
+    facebookId: { type: String, default: null, sparse: true, index: true },
+    avatarUrl: { type: String, default: null },
     // Account Approval System: only accounts approved by an admin can access the portal
     isApproved: { type: Boolean, default: true },
     approvedAt: { type: Date, default: null },

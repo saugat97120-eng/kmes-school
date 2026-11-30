@@ -1,4 +1,5 @@
 import express from "express";
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { body, validationResult } from "express-validator";
@@ -41,6 +42,7 @@ function publicUser(user) {
     role: user.role,
     isApproved: user.isApproved !== false,
     permissions: getPermissionsForRole(user.role),
+    avatarUrl: user.avatarUrl || null,
   };
 }
 
@@ -517,6 +519,259 @@ router.post("/clerk-sync", async (req, res, next) => {
     });
 
     return res.json({ success: true, token: signToken(user), user: publicUser(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/auth/facebook/config
+// Returns the public App ID so frontend can initialize Facebook SDK without hardcoding secrets
+router.get("/facebook/config", (req, res) => {
+  res.json({
+    success: true,
+    appId: env.facebookAppId || "1186746857250346",
+    configured: Boolean(env.facebookAppId),
+  });
+});
+
+// POST /api/auth/facebook-login
+// Exchanges authorization code or validates access token with Meta Graph API
+router.post("/facebook-login", async (req, res, next) => {
+  try {
+    const { accessToken, code, redirectUri } = req.body;
+    let userToken = accessToken;
+
+    if (!userToken && !code) {
+      return res.status(400).json({ success: false, message: "Facebook accessToken or authorization code is required" });
+    }
+
+    const appId = env.facebookAppId || "1186746857250346";
+    const appSecret = env.facebookAppSecret;
+
+    // If an authorization code was provided, exchange it for a user access token
+    if (code) {
+      const tokenUrl = new URL("https://graph.facebook.com/v20.0/oauth/access_token");
+      tokenUrl.searchParams.set("client_id", appId);
+      tokenUrl.searchParams.set("redirect_uri", redirectUri || `${req.protocol}://${req.get("host")}/admin/login`);
+      tokenUrl.searchParams.set("client_secret", appSecret);
+      tokenUrl.searchParams.set("code", code);
+
+      const exchangeRes = await fetch(tokenUrl.toString());
+      const exchangeData = await exchangeRes.json();
+      if (!exchangeRes.ok || !exchangeData.access_token) {
+        return res.status(400).json({
+          success: false,
+          message: exchangeData.error?.message || "Failed to exchange authorization code with Meta",
+        });
+      }
+      userToken = exchangeData.access_token;
+    }
+
+    // Verify token validity server-side with Meta Graph API
+    if (appSecret) {
+      try {
+        const debugUrl = `https://graph.facebook.com/debug_token?input_token=${encodeURIComponent(userToken)}&access_token=${encodeURIComponent(`${appId}|${appSecret}`)}`;
+        const debugRes = await fetch(debugUrl);
+        const debugData = await debugRes.json();
+        if (!debugRes.ok || !debugData.data?.is_valid) {
+          return res.status(401).json({ success: false, message: "Invalid or expired Facebook access token" });
+        }
+        if (String(debugData.data.app_id) !== String(appId)) {
+          return res.status(403).json({ success: false, message: "Facebook token was issued for an unauthorized application" });
+        }
+      } catch (debugErr) {
+        console.warn("[auth/facebook] Debug token check failed:", debugErr.message);
+      }
+    }
+
+    // Retrieve verified profile information from Meta
+    const meUrl = `https://graph.facebook.com/v20.0/me?fields=id,name,email,picture.width(200)&access_token=${encodeURIComponent(userToken)}`;
+    const meRes = await fetch(meUrl);
+    const meData = await meRes.json();
+    if (!meRes.ok || !meData.id) {
+      return res.status(401).json({ success: false, message: meData.error?.message || "Failed to fetch Facebook user profile" });
+    }
+
+    const fbId = String(meData.id);
+    const fbName = String(meData.name || "").trim();
+    const fbEmail = meData.email ? String(meData.email).trim().toLowerCase() : null;
+    const avatarUrl = meData.picture?.data?.url || null;
+
+    // Find existing user by Facebook ID or email
+    const userByFb = await User.findOne({ facebookId: fbId });
+    const userByEmail = fbEmail ? await User.findOne({ email: fbEmail }) : null;
+
+    if (userByFb && userByEmail && String(userByFb._id) !== String(userByEmail._id)) {
+      return res.status(403).json({ success: false, message: "This Facebook identity is linked to a different KMES account" });
+    }
+
+    let user = userByFb || userByEmail;
+
+    if (user) {
+      // Existing user: check lockout
+      if (typeof user.isLocked === "function" && user.isLocked()) {
+        return res.status(423).json({
+          success: false,
+          message: "Account is temporarily locked due to previous failed attempts. Please try again later.",
+        });
+      }
+
+      // Check approval status
+      if (user.isApproved === false) {
+        return res.status(403).json({
+          success: false,
+          message: "Your account is pending administrator approval. Please contact the KMES administration.",
+        });
+      }
+
+      let modified = false;
+      if (!user.facebookId) {
+        user.facebookId = fbId;
+        modified = true;
+      }
+      if (avatarUrl && user.avatarUrl !== avatarUrl) {
+        user.avatarUrl = avatarUrl;
+        modified = true;
+      }
+      if (user.failedLoginAttempts > 0 || user.lockUntil) {
+        user.failedLoginAttempts = 0;
+        user.lockUntil = null;
+        modified = true;
+      }
+      if (modified) await user.save();
+
+      await logActivity({
+        req: {
+          ...req,
+          user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+          },
+        },
+        action: "login",
+        resource: "auth",
+        resourceId: user._id,
+        resourceLabel: `${user.name} (${user.role}) [Facebook Login]`,
+      });
+
+      return res.json({ success: true, token: signToken(user), user: publicUser(user) });
+    }
+
+    // New user registration via Facebook
+    const totalUsers = await User.countDocuments();
+    const isFirstUser = totalUsers === 0;
+    const registrationEmail = fbEmail || `${fbId}@facebook.kmes.edu.np`;
+
+    const randomPassword = crypto.randomBytes(32).toString("hex");
+    const newUser = await User.create({
+      name: fbName || "Facebook User",
+      email: registrationEmail,
+      password: randomPassword,
+      role: isFirstUser ? "admin" : "editor",
+      isApproved: isFirstUser, // First user is automatically approved admin
+      approvedAt: isFirstUser ? new Date() : null,
+      facebookId: fbId,
+      avatarUrl,
+    });
+
+    if (!newUser.isApproved) {
+      await logActivity({
+        req: {
+          ...req,
+          user: {
+            id: newUser._id,
+            name: newUser.name,
+            email: newUser.email,
+            role: newUser.role,
+          },
+        },
+        action: "user_create",
+        resource: "users",
+        resourceId: newUser._id,
+        resourceLabel: `${newUser.name} registered via Facebook [Pending Approval]`,
+      });
+
+      return res.status(201).json({
+        success: false,
+        pendingApproval: true,
+        message: "Your account has been created via Facebook but is pending administrator approval. An existing admin must approve your account before you can log in.",
+      });
+    }
+
+    await logActivity({
+      req: {
+        ...req,
+        user: {
+          id: newUser._id,
+          name: newUser.name,
+          email: newUser.email,
+          role: newUser.role,
+        },
+      },
+      action: "login",
+      resource: "auth",
+      resourceId: newUser._id,
+      resourceLabel: `${newUser.name} (${newUser.role}) [Initial Admin Facebook Setup]`,
+    });
+
+    return res.status(201).json({ success: true, token: signToken(newUser), user: publicUser(newUser) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/auth/facebook-data-deletion
+// Meta Platform Data Deletion Callback
+router.post("/facebook-data-deletion", async (req, res, next) => {
+  try {
+    const signedRequest = req.body?.signed_request;
+    let userId = null;
+
+    if (signedRequest && env.facebookAppSecret) {
+      const parts = signedRequest.split(".");
+      if (parts.length === 2) {
+        try {
+          const payload = JSON.parse(Buffer.from(parts[1], "base64").toString("utf8"));
+          userId = payload.user_id;
+        } catch {
+          // ignore parsing error
+        }
+      }
+    }
+
+    const confirmationCode = `KMES-DEL-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
+
+    if (userId) {
+      const user = await User.findOne({ facebookId: String(userId) });
+      if (user) {
+        user.facebookId = null;
+        user.avatarUrl = null;
+        await user.save();
+        await logActivity({
+          req: {
+            ...req,
+            user: {
+              id: user._id,
+              name: user.name,
+              email: user.email,
+              role: user.role,
+            },
+          },
+          action: "user_update",
+          resource: "users",
+          resourceId: user._id,
+          resourceLabel: `Facebook data unlinked via Meta Data Deletion callback (${confirmationCode})`,
+        });
+      }
+    }
+
+    const statusUrl = `${req.protocol}://${req.get("host")}/data-deletion?code=${confirmationCode}`;
+    res.json({
+      url: statusUrl,
+      confirmation_code: confirmationCode,
+    });
   } catch (err) {
     next(err);
   }

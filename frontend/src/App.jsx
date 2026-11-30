@@ -26,6 +26,9 @@ const Gallery = lazy(() => import("./pages/Gallery"));
 const Achievements = lazy(() => import("./pages/Achievements"));
 const Admissions = lazy(() => import("./pages/Admissions"));
 const Contact = lazy(() => import("./pages/Contact"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const AdminLogin = lazy(() => import("./admin/AdminLogin"));
@@ -215,6 +218,11 @@ function App() {
                 <Route path="/achievements" element={<Achievements />} />
                 <Route path="/admissions" element={<Admissions />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<TermsOfService />} />
+                <Route path="/terms-of-service" element={<TermsOfService />} />
+                <Route path="/data-deletion" element={<DataDeletion />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </PublicLayout>

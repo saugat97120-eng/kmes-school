@@ -101,6 +101,13 @@ function qs(params = {}) {
 }
 
 export const api = {
+  getFacebookConfig: () => request("/api/auth/facebook/config"),
+  facebookLogin: (payload) =>
+    request("/api/auth/facebook-login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   login: (email, password) =>
     request("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
 

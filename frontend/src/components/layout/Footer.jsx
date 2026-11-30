@@ -132,8 +132,14 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 font-medium">
           <p>© {new Date().getFullYear()} {settings.schoolName || "Kaseni Model Secondary English School"}. All rights reserved.</p>
-          <div className="flex items-center gap-4 text-xs font-medium">
-            <span>Belbari-05, Morang, Koshy Province, Nepal</span>
+          <div className="flex items-center gap-3 sm:gap-4 text-xs font-medium">
+            <Link to="/privacy" className="text-slate-400 hover:text-gold transition">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link to="/terms" className="text-slate-400 hover:text-gold transition">
+              Terms
+            </Link>
             <span>•</span>
             <Link to="/admin/login" className="text-slate-400 hover:text-gold transition">
               Staff Portal
